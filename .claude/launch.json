@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "taglens-api",
+      "runtimeExecutable": "bash",
+      "runtimeArgs": ["-c", "cd /Users/laki.chandira/Desktop/UGM/TagLens/backend && .venv/bin/python run.py"],
+      "port": 5001
+    },
+    {
+      "name": "taglens-web",
+      "runtimeExecutable": "bash",
+      "runtimeArgs": ["-c", "cd /Users/laki.chandira/Desktop/UGM/TagLens/frontend && npm run dev"],
+      "port": 5173
+    }
+  ]
+}

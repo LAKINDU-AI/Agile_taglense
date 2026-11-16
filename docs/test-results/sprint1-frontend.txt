@@ -1,0 +1,12 @@
+
+ RUN  v5.1.0 /Users/laki.chandira/Desktop/UGM/TagLens/frontend
+
+ ✓ src/pages/AuthForm.test.jsx > AuthForm > TS-10: shows the server error when the password is wrong 58ms
+ ✓ src/pages/AuthForm.test.jsx > AuthForm > TS-9: shows "Email already in use" on sign-up 9ms
+ ✓ src/pages/AuthForm.test.jsx > AuthForm > TS-9: signs the user in after a successful sign-up 57ms
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  17:02:48
+   Duration  957ms (environment 65%, import 18%, tests 15%, transform 1%, worker 1%)
+
