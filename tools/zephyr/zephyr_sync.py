@@ -34,6 +34,7 @@ BASE_URLS = [
     "https://de.api.zephyrscale.smartbear.com/v2",
 ]
 LABELS = ["automated"]
+ANSI = re.compile(r"\x1b\[[0-9;]*m")
 
 
 class Zephyr:
@@ -95,6 +96,7 @@ def read_results(paths):
         path = ROOT / rel
         finished = datetime.fromtimestamp(path.stat().st_mtime, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         for line in path.read_text().splitlines():
+            line = ANSI.sub("", line)  # CI output has colour codes
             m = re.match(r"^(\S+::\S+) (PASSED|FAILED|ERROR)", line)  # pytest -v
             if m:
                 results[m.group(1)] = ("Pass" if m.group(2) == "PASSED" else "Fail", finished)
