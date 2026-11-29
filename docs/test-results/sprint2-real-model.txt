@@ -1,0 +1,24 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.14.6, pytest-9.2.0, pluggy-1.7.0 -- /Users/laki.chandira/Desktop/UGM/TagLens/backend/.venv/bin/python3.14
+rootdir: /Users/laki.chandira/Desktop/UGM/TagLens/backend
+configfile: pytest.ini
+plugins: anyio-4.16.0
+collecting ... collected 13 items / 12 deselected / 1 selected
+
+tests/test_tagging.py::test_ts17_real_model_tags_within_5_seconds_after_warm_up PASSED [100%]
+
+======================= 1 passed, 12 deselected in 4.66s =======================
+
+--- tags and timings printed by the same test (run with -s), on the 10 photos in demo-photos/ ---
+852235929469334776.jpeg: ['tank', 'military vehicle', 'armored vehicle']
+F-14A_VF-1_overhead_view_0.webp: ['fighter jet', 'military aircraft', 'airplane']
+erik-mclean-ZRns2R5azu0-unsplash.jpg: ['sports car', 'luxury car', 'supercar']
+grumman_f_14_tomcat_6-1024x768.webp: ['fighter jet', 'military aircraft', 'airplane']
+images (1).jpeg: ['fighter jet', 'military aircraft', 'airplane']
+josh-berquist-_4sWbzH5fp8-unsplash.jpg: ['luxury car', 'sports car', 'supercar']
+m400-sentry-right-comp.jpg: ['rifle', 'weapon', 'gun']
+olav-tvedt-6lSBynPRaAQ-unsplash.jpg: ['supercar', 'sports car', 'luxury car']
+tyler-clemmensen-d1Jum1vVLew-unsplash.jpg: ['supercar', 'luxury car', 'sports car']
+Тяжёлый трофей - Warspot_ru.jpeg: ['tank', 'military vehicle', 'armored vehicle']
+cold start (load model + first image): 2.34s; warm per image: max 0.46s over 10 images
+1 passed, 12 deselected in 3.73s

@@ -1,0 +1,31 @@
+
+ RUN  v5.1.0 /Users/laki.chandira/Desktop/UGM/TagLens/frontend
+
+ ✓ src/pages/PasswordReset.test.jsx > Forgot password (TS-12) > TS-12: asks for a link and shows the answer 43ms
+ ✓ src/pages/PasswordReset.test.jsx > Forgot password (TS-12) > TS-12: shows the error for a bad email 5ms
+ ✓ src/pages/PasswordReset.test.jsx > Reset password (TS-12) > TS-12: sends the token from the link with the new password 7ms
+ ✓ src/pages/PasswordReset.test.jsx > Reset password (TS-12) > TS-12: does not send anything when the two passwords differ 4ms
+ ✓ src/pages/PasswordReset.test.jsx > Reset password (TS-12) > TS-12: shows the server message for an expired link 5ms
+ ✓ src/pages/PasswordReset.test.jsx > Reset password (TS-12) > TS-12: a link with no token can not be submitted 2ms
+ ✓ src/components/TagPanel.test.jsx > TagPanel > TS-20: adds a tag and passes the new list up 93ms
+ ✓ src/components/DeleteImage.test.jsx > DeleteImage > TS-16: asks to confirm first and does not delete yet 37ms
+ ✓ src/components/DeleteImage.test.jsx > DeleteImage > TS-16: cancel keeps the photo 4ms
+ ✓ src/components/DeleteImage.test.jsx > DeleteImage > TS-16: confirming sends the delete and tells the gallery 56ms
+ ✓ src/components/DeleteImage.test.jsx > DeleteImage > TS-16: shows the error and keeps the photo when the server fails 5ms
+ ✓ src/pages/AuthForm.test.jsx > AuthForm > TS-10: shows the server error when the password is wrong 52ms
+ ✓ src/pages/AuthForm.test.jsx > AuthForm > TS-9: shows "Email already in use" on sign-up 7ms
+ ✓ src/pages/AuthForm.test.jsx > AuthForm > TS-9: signs the user in after a successful sign-up 56ms
+ ✓ src/components/TagPanel.test.jsx > TagPanel > TS-20: shows the server message when the tag already exists 10ms
+ ✓ src/components/TagPanel.test.jsx > TagPanel > TS-21: renames a tag from the inline editor 56ms
+ ✓ src/components/TagPanel.test.jsx > TagPanel > TS-22: removes a tag 54ms
+ ✓ src/components/TagPanel.test.jsx > TagPanel > TS-17: tells the user while the AI is still tagging 1ms
+ ✓ src/components/TagPanel.test.jsx > TagPanel retry (TS-18) > TS-18: offers a retry only when the photo is not tagged 3ms
+ ✓ src/components/TagPanel.test.jsx > TagPanel retry (TS-18) > TS-18: retry asks the server and passes the updated photo up 53ms
+ ✓ src/components/TagPanel.test.jsx > TagPanel retry (TS-18) > TS-18: shows the server message when retry is refused 4ms
+ ✓ src/components/TagPanel.test.jsx > TagPanel retry (TS-18) > TS-18: says when the AI is working on it 1ms
+
+ Test Files  4 passed (4)
+      Tests  22 passed (22)
+   Start at  23:59:38
+   Duration  1.00s (environment 65%, tests 19%, import 15%, transform 1%)
+

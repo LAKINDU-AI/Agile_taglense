@@ -1,0 +1,6 @@
+# What the automated tests need. The AI libraries are left out on purpose: the tests use a fake tagger
+# (see backend/tests/conftest.py), so GitHub Actions doesn't download PyTorch or the 605 MB model.
+Flask==3.1.3
+Werkzeug==3.1.9
+pillow==13.0.0
+pytest==9.2.0

@@ -1,0 +1,17 @@
+
+ RUN  v5.1.0 /Users/laki.chandira/Desktop/UGM/TagLens/frontend
+
+ ✓ src/pages/AuthForm.test.jsx > AuthForm > TS-10: shows the server error when the password is wrong 48ms
+ ✓ src/pages/AuthForm.test.jsx > AuthForm > TS-9: shows "Email already in use" on sign-up 6ms
+ ✓ src/components/TagPanel.test.jsx > TagPanel > TS-20: adds a tag and passes the new list up 93ms
+ ✓ src/pages/AuthForm.test.jsx > AuthForm > TS-9: signs the user in after a successful sign-up 56ms
+ ✓ src/components/TagPanel.test.jsx > TagPanel > TS-20: shows the server message when the tag already exists 9ms
+ ✓ src/components/TagPanel.test.jsx > TagPanel > TS-21: renames a tag from the inline editor 56ms
+ ✓ src/components/TagPanel.test.jsx > TagPanel > TS-22: removes a tag 54ms
+ ✓ src/components/TagPanel.test.jsx > TagPanel > TS-17: tells the user while the AI is still tagging 2ms
+
+ Test Files  2 passed (2)
+      Tests  8 passed (8)
+   Start at  17:06:11
+   Duration  1.09s (environment 69%, tests 17%, import 11%, transform 2%)
+

@@ -1,0 +1,511 @@
+{
+ "cycle": {
+  "name": "TS Sprint 3",
+  "description": "Automated test run for TS Sprint 3 (28 Nov - 1 Dec 2026): delete a photo, AI tagging retry and status, password reset. Results from docs/test-results/sprint3-*.txt.",
+  "plannedStartDate": "2026-11-28T09:00:00Z",
+  "plannedEndDate": "2026-12-01T23:00:00Z",
+  "links": [
+   "TS-36"
+  ]
+ },
+ "results": [
+  "docs/test-results/sprint3-backend.txt",
+  "docs/test-results/sprint3-frontend.txt"
+ ],
+ "cases": [
+  {
+   "test": "tests/test_auth.py::test_ts12_reset_link_lets_the_user_set_a_new_password",
+   "name": "A reset link lets the user choose a new password",
+   "story": "TS-12",
+   "folder": "Accounts & Auth",
+   "precondition": "An account exists.",
+   "steps": [
+    [
+     "Ask for a reset link, open it and set a new password",
+     "The old password stops working and the new one logs in"
+    ]
+   ]
+  },
+  {
+   "test": "tests/test_auth.py::test_ts12_unknown_email_gets_the_same_answer_and_no_link",
+   "name": "Reset request gives the same answer for an unknown email",
+   "story": "TS-12",
+   "folder": "Accounts & Auth",
+   "precondition": "",
+   "steps": [
+    [
+     "Ask for a reset link for an email with no account",
+     "The same message is shown and no link is created"
+    ]
+   ]
+  },
+  {
+   "test": "tests/test_auth.py::test_ts12_invalid_email_is_rejected",
+   "name": "Reset request rejects an invalid email",
+   "story": "TS-12",
+   "folder": "Accounts & Auth",
+   "precondition": "",
+   "steps": [
+    [
+     "Ask for a reset link with \"not-an-email\"",
+     "\"Enter a valid email address\" is shown"
+    ]
+   ]
+  },
+  {
+   "test": "tests/test_auth.py::test_ts12_a_link_can_only_be_used_once",
+   "name": "A reset link can only be used once",
+   "story": "TS-12",
+   "folder": "Accounts & Auth",
+   "precondition": "A reset link has been used.",
+   "steps": [
+    [
+     "Use the same link a second time",
+     "The link is refused and the first new password still works"
+    ]
+   ]
+  },
+  {
+   "test": "tests/test_auth.py::test_ts12_an_expired_link_is_refused",
+   "name": "An expired reset link is refused",
+   "story": "TS-12",
+   "folder": "Accounts & Auth",
+   "precondition": "A reset link older than 30 minutes.",
+   "steps": [
+    [
+     "Open the link and set a password",
+     "\"Invalid or has expired\" is shown and the old password still works"
+    ]
+   ]
+  },
+  {
+   "test": "tests/test_auth.py::test_ts12_a_made_up_token_is_refused",
+   "name": "A made-up reset token is refused",
+   "story": "TS-12",
+   "folder": "Accounts & Auth",
+   "precondition": "",
+   "steps": [
+    [
+     "Submit a token that was never issued",
+     "The request is refused"
+    ]
+   ]
+  },
+  {
+   "test": "tests/test_auth.py::test_ts12_new_password_must_be_at_least_8_characters_and_the_link_survives",
+   "name": "New password must be at least 8 characters",
+   "story": "TS-12",
+   "folder": "Accounts & Auth",
+   "precondition": "A valid reset link.",
+   "steps": [
+    [
+     "Enter a 5-character password, then a valid one",
+     "The short one is refused and the same link still works afterwards"
+    ]
+   ]
+  },
+  {
+   "test": "tests/test_auth.py::test_ts12_asking_again_cancels_the_earlier_link",
+   "name": "Asking for a new link cancels the earlier one",
+   "story": "TS-12",
+   "folder": "Accounts & Auth",
+   "precondition": "",
+   "steps": [
+    [
+     "Ask for a link twice and use the first",
+     "The first link is refused and the second works"
+    ]
+   ]
+  },
+  {
+   "test": "tests/test_auth.py::test_ts12_the_token_is_not_stored_in_plain_text",
+   "name": "Reset token is stored only as a hash",
+   "story": "TS-12",
+   "folder": "Accounts & Auth",
+   "precondition": "",
+   "steps": [
+    [
+     "Ask for a link and read the database",
+     "The stored value is not the token in the link"
+    ]
+   ]
+  },
+  {
+   "test": "tests/test_auth.py::test_ts12_without_a_mail_sender_the_link_is_written_to_a_log_file",
+   "name": "Without a mail sender the link is written to a log file",
+   "story": "TS-12",
+   "folder": "Accounts & Auth",
+   "precondition": "No email sender is configured.",
+   "steps": [
+    [
+     "Ask for a reset link",
+     "The link is written to the reset log file"
+    ]
+   ]
+  },
+  {
+   "test": "src/pages/PasswordReset.test.jsx > Forgot password (TS-12) > TS-12: asks for a link and shows the answer",
+   "name": "Forgot-password page asks for a link and shows the answer",
+   "story": "TS-12",
+   "folder": "Accounts & Auth",
+   "precondition": "",
+   "steps": [
+    [
+     "Enter an email and press Send reset link",
+     "The \"reset link has been sent\" message appears"
+    ]
+   ]
+  },
+  {
+   "test": "src/pages/PasswordReset.test.jsx > Forgot password (TS-12) > TS-12: shows the error for a bad email",
+   "name": "Forgot-password page shows the error for a bad email",
+   "story": "TS-12",
+   "folder": "Accounts & Auth",
+   "precondition": "",
+   "steps": [
+    [
+     "Enter an invalid email and submit",
+     "The server's error message is shown"
+    ]
+   ]
+  },
+  {
+   "test": "src/pages/PasswordReset.test.jsx > Reset password (TS-12) > TS-12: sends the token from the link with the new password",
+   "name": "Reset page sends the link's token with the new password",
+   "story": "TS-12",
+   "folder": "Accounts & Auth",
+   "precondition": "Opened from a reset link.",
+   "steps": [
+    [
+     "Type the new password twice and submit",
+     "\"Password changed\" is shown"
+    ]
+   ]
+  },
+  {
+   "test": "src/pages/PasswordReset.test.jsx > Reset password (TS-12) > TS-12: does not send anything when the two passwords differ",
+   "name": "Reset page does not submit when the passwords differ",
+   "story": "TS-12",
+   "folder": "Accounts & Auth",
+   "precondition": "",
+   "steps": [
+    [
+     "Type two different passwords and submit",
+     "\"The two passwords don't match\" is shown and nothing is sent"
+    ]
+   ]
+  },
+  {
+   "test": "src/pages/PasswordReset.test.jsx > Reset password (TS-12) > TS-12: shows the server message for an expired link",
+   "name": "Reset page shows the message for an expired link",
+   "story": "TS-12",
+   "folder": "Accounts & Auth",
+   "precondition": "",
+   "steps": [
+    [
+     "Submit with an expired link",
+     "The \"expired\" message is shown"
+    ]
+   ]
+  },
+  {
+   "test": "src/pages/PasswordReset.test.jsx > Reset password (TS-12) > TS-12: a link with no token can not be submitted",
+   "name": "Reset page cannot be submitted without a token",
+   "story": "TS-12",
+   "folder": "Accounts & Auth",
+   "precondition": "",
+   "steps": [
+    [
+     "Open the reset page with no token",
+     "The Change password button is disabled"
+    ]
+   ]
+  },
+  {
+   "test": "tests/test_images.py::test_ts16_delete_removes_the_image_from_the_gallery",
+   "name": "Deleting an image removes it from the gallery",
+   "story": "TS-16",
+   "folder": "Image Upload & Gallery",
+   "precondition": "The user has two images.",
+   "steps": [
+    [
+     "Delete one image",
+     "Only the other image is in the gallery and the deleted file returns 404"
+    ]
+   ]
+  },
+  {
+   "test": "tests/test_images.py::test_ts16_delete_removes_the_files_and_the_tags",
+   "name": "Deleting an image removes its files and tags",
+   "story": "TS-16",
+   "folder": "Image Upload & Gallery",
+   "precondition": "The user has one tagged image.",
+   "steps": [
+    [
+     "Delete the image",
+     "Both stored files are gone and its tags no longer appear in tag counts or search"
+    ]
+   ]
+  },
+  {
+   "test": "tests/test_images.py::test_ts16_deleting_twice_is_not_found",
+   "name": "Deleting the same image twice is not found",
+   "story": "TS-16",
+   "folder": "Image Upload & Gallery",
+   "precondition": "",
+   "steps": [
+    [
+     "Delete an image, then delete it again",
+     "The second request returns 404"
+    ]
+   ]
+  },
+  {
+   "test": "tests/test_images.py::test_ts16_cannot_delete_someone_elses_image",
+   "name": "A user cannot delete another user's image",
+   "story": "TS-16",
+   "folder": "Image Upload & Gallery",
+   "precondition": "Two users; the first has an image.",
+   "steps": [
+    [
+     "The second user tries to delete it",
+     "404 is returned and the image is still there"
+    ]
+   ]
+  },
+  {
+   "test": "tests/test_images.py::test_ts16_deleting_requires_login",
+   "name": "Deleting an image requires login",
+   "story": "TS-16",
+   "folder": "Image Upload & Gallery",
+   "precondition": "",
+   "steps": [
+    [
+     "Delete an image while logged out",
+     "401 is returned"
+    ]
+   ]
+  },
+  {
+   "test": "tests/test_images.py::test_ts16_deleting_while_the_ai_is_still_tagging_is_safe",
+   "name": "Deleting while the AI is still tagging is safe",
+   "story": "TS-16",
+   "folder": "Image Upload & Gallery",
+   "precondition": "An image waiting to be tagged.",
+   "steps": [
+    [
+     "Delete it, then let the AI job run",
+     "Nothing crashes and the image does not come back"
+    ]
+   ]
+  },
+  {
+   "test": "src/components/DeleteImage.test.jsx > DeleteImage > TS-16: asks to confirm first and does not delete yet",
+   "name": "Delete asks for confirmation first",
+   "story": "TS-16",
+   "folder": "Image Upload & Gallery",
+   "precondition": "",
+   "steps": [
+    [
+     "Press Delete photo",
+     "A \"can't be undone\" question appears and nothing is deleted yet"
+    ]
+   ]
+  },
+  {
+   "test": "src/components/DeleteImage.test.jsx > DeleteImage > TS-16: cancel keeps the photo",
+   "name": "Cancel keeps the photo",
+   "story": "TS-16",
+   "folder": "Image Upload & Gallery",
+   "precondition": "",
+   "steps": [
+    [
+     "Press Delete photo, then Cancel",
+     "The photo is kept"
+    ]
+   ]
+  },
+  {
+   "test": "src/components/DeleteImage.test.jsx > DeleteImage > TS-16: confirming sends the delete and tells the gallery",
+   "name": "Confirming sends the delete and updates the gallery",
+   "story": "TS-16",
+   "folder": "Image Upload & Gallery",
+   "precondition": "",
+   "steps": [
+    [
+     "Press Delete photo, then Yes, delete",
+     "The delete request is sent and the gallery is told"
+    ]
+   ]
+  },
+  {
+   "test": "src/components/DeleteImage.test.jsx > DeleteImage > TS-16: shows the error and keeps the photo when the server fails",
+   "name": "A failed delete shows an error and keeps the photo",
+   "story": "TS-16",
+   "folder": "Image Upload & Gallery",
+   "precondition": "The server returns an error.",
+   "steps": [
+    [
+     "Confirm the delete",
+     "An error is shown and the photo stays"
+    ]
+   ]
+  },
+  {
+   "test": "tests/test_tagging.py::test_ts18_retry_tags_a_photo_that_failed",
+   "name": "Retry tags a photo that failed",
+   "story": "TS-18",
+   "folder": "AI Auto-Tagging",
+   "precondition": "A photo whose AI tagging failed.",
+   "steps": [
+    [
+     "Press retry once the model works",
+     "The photo gets its AI tags and the status becomes \"tagged\""
+    ]
+   ]
+  },
+  {
+   "test": "tests/test_tagging.py::test_ts18_retry_keeps_tags_the_user_added",
+   "name": "Retry keeps tags the user added",
+   "story": "TS-18",
+   "folder": "AI Auto-Tagging",
+   "precondition": "An untagged photo with a manual tag.",
+   "steps": [
+    [
+     "Retry AI tagging",
+     "Manual and AI tags are both there; the manual tag stays manual"
+    ]
+   ]
+  },
+  {
+   "test": "tests/test_tagging.py::test_ts18_retry_that_fails_again_goes_back_to_not_tagged",
+   "name": "A retry that fails again returns to not tagged",
+   "story": "TS-18",
+   "folder": "AI Auto-Tagging",
+   "precondition": "The model keeps failing.",
+   "steps": [
+    [
+     "Press retry",
+     "The status goes back to \"not tagged\""
+    ]
+   ]
+  },
+  {
+   "test": "tests/test_tagging.py::test_ts18_cannot_retry_a_photo_that_is_already_tagged",
+   "name": "Retry is refused for a photo that is already tagged",
+   "story": "TS-18",
+   "folder": "AI Auto-Tagging",
+   "precondition": "",
+   "steps": [
+    [
+     "Retry a tagged photo",
+     "409 is returned"
+    ]
+   ]
+  },
+  {
+   "test": "tests/test_tagging.py::test_ts18_cannot_retry_while_the_ai_is_working",
+   "name": "Retry is refused while the AI is working",
+   "story": "TS-18",
+   "folder": "AI Auto-Tagging",
+   "precondition": "A photo with status \"processing\".",
+   "steps": [
+    [
+     "Press retry",
+     "409 is returned"
+    ]
+   ]
+  },
+  {
+   "test": "tests/test_tagging.py::test_ts18_retry_is_refused_when_tagging_is_switched_off",
+   "name": "Retry is refused when AI tagging is switched off",
+   "story": "TS-18",
+   "folder": "AI Auto-Tagging",
+   "precondition": "The server runs without the AI.",
+   "steps": [
+    [
+     "Press retry",
+     "\"AI tagging is switched off\" is shown"
+    ]
+   ]
+  },
+  {
+   "test": "tests/test_tagging.py::test_ts18_cannot_retry_someone_elses_photo",
+   "name": "A user cannot retry another user's photo",
+   "story": "TS-18",
+   "folder": "AI Auto-Tagging",
+   "precondition": "",
+   "steps": [
+    [
+     "Retry a photo owned by someone else",
+     "404 is returned"
+    ]
+   ]
+  },
+  {
+   "test": "tests/test_tagging.py::test_ts18_retry_requires_login",
+   "name": "Retry requires login",
+   "story": "TS-18",
+   "folder": "AI Auto-Tagging",
+   "precondition": "",
+   "steps": [
+    [
+     "Retry while logged out",
+     "401 is returned"
+    ]
+   ]
+  },
+  {
+   "test": "src/components/TagPanel.test.jsx > TagPanel retry (TS-18) > TS-18: offers a retry only when the photo is not tagged",
+   "name": "Retry button shows only for photos that are not tagged",
+   "story": "TS-18",
+   "folder": "AI Auto-Tagging",
+   "precondition": "",
+   "steps": [
+    [
+     "Open a not-tagged photo, then a tagged one",
+     "Only the not-tagged one has Try AI tagging again"
+    ]
+   ]
+  },
+  {
+   "test": "src/components/TagPanel.test.jsx > TagPanel retry (TS-18) > TS-18: retry asks the server and passes the updated photo up",
+   "name": "Retry button asks the server and updates the photo",
+   "story": "TS-18",
+   "folder": "AI Auto-Tagging",
+   "precondition": "",
+   "steps": [
+    [
+     "Press Try AI tagging again",
+     "The retry request is sent and the photo shows as being tagged"
+    ]
+   ]
+  },
+  {
+   "test": "src/components/TagPanel.test.jsx > TagPanel retry (TS-18) > TS-18: shows the server message when retry is refused",
+   "name": "Refused retry shows the server's message",
+   "story": "TS-18",
+   "folder": "AI Auto-Tagging",
+   "precondition": "The server refuses.",
+   "steps": [
+    [
+     "Press Try AI tagging again",
+     "The message is shown"
+    ]
+   ]
+  },
+  {
+   "test": "src/components/TagPanel.test.jsx > TagPanel retry (TS-18) > TS-18: says when the AI is working on it",
+   "name": "Photo view says the AI is working and hides retry",
+   "story": "TS-18",
+   "folder": "AI Auto-Tagging",
+   "precondition": "",
+   "steps": [
+    [
+     "Open a photo with status \"processing\"",
+     "\"AI is tagging this photo\" is shown and there is no retry button"
+    ]
+   ]
+  }
+ ]
+}

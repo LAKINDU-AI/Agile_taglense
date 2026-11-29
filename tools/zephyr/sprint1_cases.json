@@ -1,0 +1,211 @@
+{
+  "cycle": {
+    "name": "TS Sprint 1",
+    "description": "Automated test run for TS Sprint 1 (16-22 Nov 2026): accounts, upload and gallery. Results from docs/test-results/sprint1-backend.txt and sprint1-frontend.txt.",
+    "plannedStartDate": "2026-11-16T09:00:00Z",
+    "plannedEndDate": "2026-11-22T23:00:00Z",
+    "links": ["TS-34"]
+  },
+  "results": [
+    "docs/test-results/sprint1-backend.txt",
+    "docs/test-results/sprint1-frontend.txt"
+  ],
+  "cases": [
+    {
+      "test": "tests/test_auth.py::test_ts9_register_creates_account_and_signs_in",
+      "name": "Register with a valid email and password",
+      "story": "TS-9", "folder": "Accounts & Auth",
+      "precondition": "The email address is not registered yet.",
+      "steps": [["Open the sign-up page, enter a valid email and a password of 8+ characters, then submit", "The account is created and the user is signed in and sees their gallery"]]
+    },
+    {
+      "test": "tests/test_auth.py::test_ts9_duplicate_email_is_rejected",
+      "name": "Sign-up is rejected when the email is already registered",
+      "story": "TS-9", "folder": "Accounts & Auth",
+      "precondition": "An account already exists for the email (in any letter case).",
+      "steps": [["Sign up again with the same email", "\"Email already in use\" is shown and no second account is created"]]
+    },
+    {
+      "test": "tests/test_auth.py::test_ts9_password_must_be_at_least_8_characters",
+      "name": "Sign-up is rejected when the password is shorter than 8 characters",
+      "story": "TS-9", "folder": "Accounts & Auth",
+      "precondition": "",
+      "steps": [["Sign up with a 5-character password", "An error is shown and the user is not signed in"]]
+    },
+    {
+      "test": "tests/test_auth.py::test_ts9_invalid_email_is_rejected",
+      "name": "Sign-up is rejected for an invalid email address",
+      "story": "TS-9", "folder": "Accounts & Auth",
+      "precondition": "",
+      "steps": [["Sign up with \"not-an-email\" as the email", "An error is shown and no account is created"]]
+    },
+    {
+      "test": "tests/test_auth.py::test_ts9_password_is_not_stored_in_plain_text",
+      "name": "Passwords are stored hashed, never in plain text",
+      "story": "TS-9", "folder": "Accounts & Auth",
+      "precondition": "",
+      "steps": [["Sign up, then read the stored password value from the database", "The stored value is a hash and does not contain the password"]]
+    },
+    {
+      "test": "tests/test_auth.py::test_ts10_login_with_correct_details",
+      "name": "Log in with the correct email and password",
+      "story": "TS-10", "folder": "Accounts & Auth",
+      "precondition": "The user has an account and is logged out.",
+      "steps": [["Log in with the correct email and password", "The user is signed in and sees their gallery"]]
+    },
+    {
+      "test": "tests/test_auth.py::test_ts10_wrong_password_shows_generic_error",
+      "name": "Wrong password shows \"Incorrect email or password\"",
+      "story": "TS-10", "folder": "Accounts & Auth",
+      "precondition": "The user has an account and is logged out.",
+      "steps": [["Log in with the right email and a wrong password", "\"Incorrect email or password\" is shown and the user stays on the login page"]]
+    },
+    {
+      "test": "tests/test_auth.py::test_ts10_unknown_email_shows_same_error",
+      "name": "Unknown email shows the same generic login error",
+      "story": "TS-10", "folder": "Accounts & Auth",
+      "precondition": "No account exists for the email.",
+      "steps": [["Log in with an email that has no account", "\"Incorrect email or password\" is shown, so the page doesn't reveal which emails are registered"]]
+    },
+    {
+      "test": "tests/test_auth.py::test_ts10_gallery_requires_login",
+      "name": "Gallery requires the user to be logged in",
+      "story": "TS-10", "folder": "Accounts & Auth",
+      "precondition": "The user is not logged in.",
+      "steps": [["Open the gallery directly", "Access is refused and the user is sent to the login page"]]
+    },
+    {
+      "test": "tests/test_auth.py::test_ts11_logout_ends_session",
+      "name": "Log out ends the session",
+      "story": "TS-11", "folder": "Accounts & Auth",
+      "precondition": "The user is logged in.",
+      "steps": [["Click Log out, then try to open the gallery", "The session has ended and the gallery is refused"]]
+    },
+    {
+      "test": "tests/test_auth.py::test_ts11_responses_are_not_cached",
+      "name": "Gallery data is not cached, so Back after log out can't show it",
+      "story": "TS-11", "folder": "Accounts & Auth",
+      "precondition": "The user is logged in.",
+      "steps": [["Load the gallery and check the response headers", "Responses carry Cache-Control: no-store"]]
+    },
+    {
+      "test": "tests/test_images.py::test_ts13_upload_png_appears_in_gallery",
+      "name": "Upload a PNG and see it in the gallery",
+      "story": "TS-13", "folder": "Image Upload & Gallery",
+      "precondition": "The user is logged in.",
+      "steps": [["Upload one PNG image", "The upload succeeds and the image appears in the gallery"]]
+    },
+    {
+      "test": "tests/test_images.py::test_ts13_jpg_and_webp_are_accepted",
+      "name": "JPG and WebP images are accepted",
+      "story": "TS-13", "folder": "Image Upload & Gallery",
+      "precondition": "The user is logged in.",
+      "steps": [["Upload one JPG and one WebP image", "Both images are saved"]]
+    },
+    {
+      "test": "tests/test_images.py::test_ts13_non_image_is_rejected_and_not_saved",
+      "name": "A non-image file is rejected and nothing is saved",
+      "story": "TS-13", "folder": "Image Upload & Gallery",
+      "precondition": "The user is logged in.",
+      "steps": [["Upload a text file renamed to .png", "\"Not a valid image file\" is shown and the gallery stays empty"]]
+    },
+    {
+      "test": "tests/test_images.py::test_ts13_unsupported_image_format_is_rejected",
+      "name": "Unsupported image formats such as GIF are rejected",
+      "story": "TS-13", "folder": "Image Upload & Gallery",
+      "precondition": "The user is logged in.",
+      "steps": [["Upload a GIF image", "\"Only JPG, PNG and WebP images are allowed\" is shown"]]
+    },
+    {
+      "test": "tests/test_images.py::test_ts13_file_over_10mb_is_rejected",
+      "name": "Files larger than 10 MB are rejected",
+      "story": "TS-13", "folder": "Image Upload & Gallery",
+      "precondition": "The user is logged in.",
+      "steps": [["Upload an image file larger than 10 MB", "\"File is larger than 10 MB\" is shown and the file is not saved"]]
+    },
+    {
+      "test": "tests/test_images.py::test_ts13_upload_requires_login",
+      "name": "Upload requires the user to be logged in",
+      "story": "TS-13", "folder": "Image Upload & Gallery",
+      "precondition": "The user is not logged in.",
+      "steps": [["Try to upload an image", "The upload is refused"]]
+    },
+    {
+      "test": "tests/test_images.py::test_ts14_batch_with_one_invalid_file_still_uploads_the_rest",
+      "name": "A batch with one invalid file still uploads the valid ones",
+      "story": "TS-14", "folder": "Image Upload & Gallery",
+      "precondition": "The user is logged in.",
+      "steps": [["Upload a PNG, a broken file and a JPG together", "The PNG and JPG are saved, the broken file is listed as failed, and the summary shows 2 uploaded and 1 failed"]]
+    },
+    {
+      "test": "tests/test_images.py::test_ts14_truncated_jpeg_fails_alone",
+      "name": "A damaged (cut-off) JPEG fails on its own without breaking the batch",
+      "story": "TS-14", "folder": "Image Upload & Gallery",
+      "precondition": "The user is logged in.",
+      "steps": [["Upload a JPEG that is cut off halfway together with a valid PNG", "The PNG is saved, the JPEG is listed as failed, and no files from the JPEG are left on disk"]]
+    },
+    {
+      "test": "tests/test_images.py::test_ts14_more_than_20_files_is_rejected",
+      "name": "Uploading more than 20 files at once is rejected",
+      "story": "TS-14", "folder": "Image Upload & Gallery",
+      "precondition": "The user is logged in.",
+      "steps": [["Select 21 images and upload them", "The upload is refused with a message about the 20-file limit"]]
+    },
+    {
+      "test": "tests/test_images.py::test_ts15_gallery_is_newest_first",
+      "name": "Gallery shows the newest images first",
+      "story": "TS-15", "folder": "Image Upload & Gallery",
+      "precondition": "The user is logged in.",
+      "steps": [["Upload three images one after another, then open the gallery", "The images are listed newest first"]]
+    },
+    {
+      "test": "tests/test_images.py::test_ts15_empty_gallery",
+      "name": "Empty gallery shows the empty state",
+      "story": "TS-15", "folder": "Image Upload & Gallery",
+      "precondition": "The user is logged in and has no images.",
+      "steps": [["Open the gallery", "No images are listed and the empty state with an Upload button is shown"]]
+    },
+    {
+      "test": "tests/test_images.py::test_ts15_thumbnail_and_full_image_are_served",
+      "name": "Thumbnail and full-size image are both available",
+      "story": "TS-15", "folder": "Image Upload & Gallery",
+      "precondition": "The user is logged in and has uploaded a large image.",
+      "steps": [["Open the image's thumbnail and its full-size version", "Both load; the thumbnail is a smaller JPEG and the full image keeps its original format"]]
+    },
+    {
+      "test": "tests/test_images.py::test_ts15_users_only_see_their_own_images",
+      "name": "Users only ever see their own images",
+      "story": "TS-15", "folder": "Image Upload & Gallery",
+      "precondition": "User A has uploaded an image; user B is logged in.",
+      "steps": [["As user B, open the gallery and request user A's image and thumbnail directly", "User B's gallery is empty and both requests return \"not found\""]]
+    },
+    {
+      "test": "tests/test_images.py::test_ts17_prep_new_images_are_marked_not_tagged",
+      "name": "New uploads are marked \"not tagged\" until AI tagging runs",
+      "story": "TS-17", "folder": "AI Auto-Tagging",
+      "precondition": "The user is logged in.",
+      "steps": [["Upload an image", "The image's tag status is \"not tagged\""]]
+    },
+    {
+      "test": "src/pages/AuthForm.test.jsx > AuthForm > TS-10: shows the server error when the password is wrong",
+      "name": "Login page shows the server's error message for a wrong password",
+      "story": "TS-10", "folder": "Accounts & Auth",
+      "precondition": "",
+      "steps": [["Submit the login form and have the server answer \"Incorrect email or password\"", "The message is shown on the page and the user is not signed in"]]
+    },
+    {
+      "test": "src/pages/AuthForm.test.jsx > AuthForm > TS-9: shows \"Email already in use\" on sign-up",
+      "name": "Sign-up page shows \"Email already in use\"",
+      "story": "TS-9", "folder": "Accounts & Auth",
+      "precondition": "",
+      "steps": [["Submit the sign-up form and have the server answer \"Email already in use\"", "The message is shown on the page"]]
+    },
+    {
+      "test": "src/pages/AuthForm.test.jsx > AuthForm > TS-9: signs the user in after a successful sign-up",
+      "name": "Sign-up page signs the user in after a successful sign-up",
+      "story": "TS-9", "folder": "Accounts & Auth",
+      "precondition": "",
+      "steps": [["Submit the sign-up form with valid details", "The form calls the register API and the user is signed in"]]
+    }
+  ]
+}
