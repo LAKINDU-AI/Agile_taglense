@@ -51,6 +51,7 @@ export default function AuthForm({ mode, onAuth }) {
         </label>
         {mode === 'register' && <p className="hint">At least 8 characters.</p>}
         {error && <p className="error" role="alert">{error}</p>}
+        {mode === 'login' && <p className="muted"><Link to="/forgot-password">Forgot your password?</Link></p>}
         <button type="submit" disabled={busy}>{busy ? 'Please wait…' : copy.button}</button>
         <p className="muted">
           {copy.switchText} <Link to={copy.switchTo}>{copy.switchLink}</Link>

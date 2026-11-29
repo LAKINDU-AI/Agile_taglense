@@ -17,3 +17,7 @@ frontend/dist/
 
 # Local test account details
 TESTING.md
+
+# Your own photos used to try the app and measure AI tagging
+demo-photos/
+DEMO_LOGIN.md

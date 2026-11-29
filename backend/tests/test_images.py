@@ -1,5 +1,6 @@
 """TS-13 single upload, TS-14 multiple upload, TS-15 gallery."""
 import io
+from pathlib import Path
 
 from conftest import make_image, register, upload
 
@@ -115,7 +116,68 @@ def test_ts15_users_only_see_their_own_images(client):
     assert client.get(img["thumbUrl"]).status_code == 404
 
 
-def test_ts17_prep_new_images_are_marked_not_tagged(client):
-    register(client)
-    img = upload(client, (make_image(), "x.png")).get_json()["uploaded"][0]
+def test_ts17_prep_new_images_are_marked_not_tagged(client_no_ai):
+    # With AI tagging switched off, uploads stay "not tagged" (the Sprint 1 behaviour).
+    register(client_no_ai)
+    img = upload(client_no_ai, (make_image(), "x.png")).get_json()["uploaded"][0]
     assert img["tagStatus"] == "not tagged"
+
+
+# TS-16 delete an image
+
+def _stored_files(app):
+    return [p for p in Path(app.config["UPLOAD_FOLDER"]).rglob("*") if p.is_file()]
+
+
+def test_ts16_delete_removes_the_image_from_the_gallery(client):
+    register(client)
+    img = upload(client, (make_image(), "a.png"), (make_image(), "b.png")).get_json()["uploaded"][0]
+    res = client.delete(f"/api/images/{img['id']}")
+    assert res.status_code == 200
+    assert [i["name"] for i in client.get("/api/images").get_json()["images"]] == ["b.png"]
+    assert client.get(img["url"]).status_code == 404
+
+
+def test_ts16_delete_removes_the_files_and_the_tags(client, app):
+    register(client)
+    img = upload(client, (make_image(), "a.png")).get_json()["uploaded"][0]
+    assert len(_stored_files(app)) == 2  # original and thumbnail
+    client.delete(f"/api/images/{img['id']}")
+    assert _stored_files(app) == []
+    assert client.get("/api/tags").get_json()["tags"] == []
+    assert client.get("/api/images?tags=dog").get_json()["images"] == []
+
+
+def test_ts16_deleting_twice_is_not_found(client):
+    register(client)
+    img = upload(client, (make_image(), "a.png")).get_json()["uploaded"][0]
+    assert client.delete(f"/api/images/{img['id']}").status_code == 200
+    assert client.delete(f"/api/images/{img['id']}").status_code == 404
+
+
+def test_ts16_cannot_delete_someone_elses_image(client):
+    register(client, email="alice@example.com")
+    img = upload(client, (make_image(), "a.png")).get_json()["uploaded"][0]
+    client.post("/api/logout")
+    register(client, email="bob@example.com")
+    assert client.delete(f"/api/images/{img['id']}").status_code == 404
+    client.post("/api/logout")
+    client.post("/api/login", json={"email": "alice@example.com", "password": "password123"})
+    assert len(client.get("/api/images").get_json()["images"]) == 1
+
+
+def test_ts16_deleting_requires_login(client):
+    register(client)
+    img = upload(client, (make_image(), "a.png")).get_json()["uploaded"][0]
+    client.post("/api/logout")
+    assert client.delete(f"/api/images/{img['id']}").status_code == 401
+
+
+def test_ts16_deleting_while_the_ai_is_still_tagging_is_safe(app, client, monkeypatch):
+    from taglens import tagging
+    monkeypatch.setattr(tagging, "enqueue", lambda *a, **k: None)  # keep the job waiting
+    register(client)
+    img = upload(client, (make_image(), "a.png")).get_json()["uploaded"][0]
+    client.delete(f"/api/images/{img['id']}")
+    tagging.run_job(app, img["id"])  # runs late: must not crash or bring the image back
+    assert client.get("/api/images").get_json()["images"] == []

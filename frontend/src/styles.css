@@ -34,6 +34,7 @@ button:disabled { opacity: 0.6; cursor: default; }
 button.secondary { background: transparent; color: var(--primary); border: 1px solid var(--border); }
 button.secondary:hover { background: var(--bg); }
 button.link { background: none; color: inherit; padding: 0; text-decoration: underline; }
+button.link:hover:not(:disabled) { background: none; }
 
 input {
   font: inherit;
@@ -132,12 +133,20 @@ input:focus { outline: 2px solid var(--primary); outline-offset: 1px; }
   inset: 0;
   display: grid;
   place-items: center;
-  align-content: center;
-  gap: 0.75rem;
-  padding: 2rem;
+  padding: 1.5rem;
   background: rgba(10, 15, 30, 0.88);
+  overflow: auto;
 }
-.lightbox img { max-width: 100%; max-height: 82vh; border-radius: 6px; }
+.viewer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 1.25rem;
+  align-items: start;
+  width: min(1100px, 100%);
+  max-height: 100%;
+}
+.viewer figure { margin: 0; display: grid; gap: 0.5rem; justify-items: center; }
+.viewer figure img { max-width: 100%; max-height: 78vh; border-radius: 6px; }
 .lightbox .caption { margin: 0; color: #e6e9f0; font-size: 0.9rem; }
 .lightbox .close {
   position: absolute;
@@ -149,9 +158,86 @@ input:focus { outline: 2px solid var(--primary); outline-offset: 1px; }
   background: rgba(255, 255, 255, 0.15);
 }
 
+/* Search and filter */
+.search { display: flex; gap: 0.5rem; }
+.search input { margin: 0; flex: 1; }
+.filters { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+.chip {
+  padding: 0.25rem 0.7rem;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  font-size: 0.85rem;
+}
+.chip:hover:not(:disabled) { background: #e8f0fa; color: var(--primary-dark); }
+.chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+.chip.active:hover:not(:disabled) { background: var(--primary-dark); color: #fff; }
+.chip.small { padding: 0.1rem 0.5rem; font-size: 0.75rem; }
+.mini-tags { display: flex; flex-wrap: wrap; gap: 0.25rem; margin-top: 0.35rem; min-height: 1.4rem; }
+.thumb { position: relative; }
+.badge {
+  position: absolute;
+  left: 0.4rem;
+  bottom: 0.4rem;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  background: rgba(31, 56, 100, 0.85);
+  color: #fff;
+  font-size: 0.75rem;
+}
+
+/* Tag panel in the photo view */
+.tag-panel {
+  display: grid;
+  gap: 0.6rem;
+  padding: 1rem;
+  background: var(--surface);
+  border-radius: 12px;
+  max-height: 85vh;
+  overflow: auto;
+}
+.tag-panel h3 { margin: 0; font-size: 1rem; }
+.tag-panel .status { margin: 0; font-size: 0.85rem; }
+.tag-panel input { margin: 0; padding: 0.4rem 0.6rem; }
+.tag-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.tag {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg);
+}
+.tag.manual { background: #e7f5ee; border-color: #bfe3d0; }
+.tag button { background: transparent; color: var(--text); padding: 0.2rem 0.5rem; border-radius: 999px; font-size: 0.85rem; }
+.tag button:hover:not(:disabled) { background: rgba(0, 0, 0, 0.08); color: var(--text); }
+.tag-remove { color: var(--muted) !important; padding-left: 0.2rem !important; }
+.ai-badge {
+  margin-right: 0.35rem;
+  padding: 0 0.3rem;
+  border-radius: 4px;
+  background: var(--primary);
+  color: #fff;
+  font-size: 0.65rem;
+  font-weight: 700;
+}
+.tag-edit, .tag-add { display: flex; gap: 0.4rem; }
+.tag-edit { padding: 0.15rem; }
+button.mini { padding: 0.3rem 0.7rem; font-size: 0.85rem; }
+
 @media (max-width: 600px) {
   .topbar { padding: 0.75rem 1rem; }
   .topbar .email { display: none; }
   .content { padding: 1rem; }
   .grid { grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); }
+  .viewer { grid-template-columns: 1fr; }
+  .viewer figure img { max-height: 45vh; }
 }
+
+/* Delete photo (TS-16) */
+.viewer .side { display: grid; gap: 1rem; align-content: start; }
+.delete-image { border-top: 1px solid var(--border); padding-top: 0.8rem; }
+.delete-image p { margin: 0 0 0.6rem; color: #e6e9f0; }
+.delete-image button + button { margin-left: 0.5rem; }
+button.danger { color: var(--error); border-color: var(--error); }
+button.danger-solid { background: var(--error); color: #fff; }

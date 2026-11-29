@@ -4,7 +4,7 @@ from pathlib import Path
 
 from flask import Flask, jsonify
 
-from . import auth, db, images
+from . import auth, db, images, resets, tagging, tags
 
 INSTANCE = Path(__file__).resolve().parent.parent / "instance"
 
@@ -30,6 +30,9 @@ def create_app(test_config=None):
         MAX_CONTENT_LENGTH=(images.MAX_FILES_PER_UPLOAD * images.MAX_FILE_BYTES) + 1024 * 1024,
         SESSION_COOKIE_HTTPONLY=True,
         SESSION_COOKIE_SAMESITE="Lax",
+        # 'clip' = real AI tagging, 'none' = off. Tests pass a fake tagger object here.
+        TAGGER=os.environ.get("TAGLENS_TAGGER", "clip"),
+        TAGGING_INLINE=False,  # True runs tagging inside the request (tests); False uses the background worker
     )
     if test_config:
         app.config.update(test_config)
@@ -40,8 +43,13 @@ def create_app(test_config=None):
     Path(app.config["UPLOAD_FOLDER"]).mkdir(parents=True, exist_ok=True)
     app.teardown_appcontext(db.close_db)
 
+    app.extensions["taglens_tagger"] = tagging.make_tagger(app.config["TAGGER"])
+    tagging.reset_stuck(app)
+
     app.register_blueprint(auth.bp)
     app.register_blueprint(images.bp)
+    app.register_blueprint(tags.bp)
+    app.register_blueprint(resets.bp)
 
     @app.after_request
     def no_store(response):

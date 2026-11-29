@@ -2,7 +2,9 @@ import { useEffect, useState } from 'react'
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { api } from './api.js'
 import AuthForm from './pages/AuthForm.jsx'
+import ForgotPassword from './pages/ForgotPassword.jsx'
 import Gallery from './pages/Gallery.jsx'
+import ResetPassword from './pages/ResetPassword.jsx'
 
 export default function App() {
   const [user, setUser] = useState(undefined) // undefined = still checking, null = logged out
@@ -19,6 +21,8 @@ export default function App() {
     <Routes>
       <Route path="/login" element={user ? <Navigate to="/" replace /> : <AuthForm mode="login" onAuth={setUser} />} />
       <Route path="/register" element={user ? <Navigate to="/" replace /> : <AuthForm mode="register" onAuth={setUser} />} />
+      <Route path="/forgot-password" element={<ForgotPassword />} />
+      <Route path="/reset-password" element={<ResetPassword />} />
       <Route path="/" element={user ? <Gallery user={user} onLogout={() => setUser(null)} /> : <Navigate to="/login" replace />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
