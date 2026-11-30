@@ -2,11 +2,12 @@
 import re
 import sqlite3
 
-from flask import Blueprint, abort, jsonify, request, session
+from flask import Blueprint, abort, jsonify, session
 
 from .access import own_image_or_404
 from .auth import login_required
 from .db import get_db
+from .inputs import json_body
 
 bp = Blueprint("tags", __name__, url_prefix="/api")
 
@@ -15,12 +16,12 @@ MAX_TAG_LENGTH = 40
 
 def normalise(name):
     """'  Golden   Retriever ' -> 'golden retriever'"""
-    return re.sub(r"\s+", " ", (name or "")).strip().lower()
+    return re.sub(r"\s+", " ", name if isinstance(name, str) else "").strip().lower()
 
 
 def clean_name():
     """Read and check the tag name from the request body. Returns (name, error response)."""
-    name = normalise((request.get_json(silent=True) or {}).get("name"))
+    name = normalise(json_body().get("name"))
     if not name:
         return None, (jsonify(error="Tag can't be empty"), 400)
     if len(name) > MAX_TAG_LENGTH:

@@ -33,7 +33,6 @@ BASE_URLS = [
     "https://au.api.zephyrscale.smartbear.com/v2",
     "https://de.api.zephyrscale.smartbear.com/v2",
 ]
-LABELS = ["automated"]
 ANSI = re.compile(r"\x1b\[[0-9;]*m")
 
 
@@ -79,6 +78,24 @@ class Zephyr:
         except urllib.error.HTTPError as err:
             sys.exit(f"POST {path} failed ({err.code}): {err.read().decode()[:500]}")
 
+    def set_labels(self, key, labels):
+        """Change only the labels of an existing test case. A failure is reported but doesn't stop the run."""
+        try:
+            tc = self.get(f"/testcases/{key}")
+            if sorted(tc.get("labels") or []) == sorted(labels):
+                return
+            keep = ("id", "key", "name", "project", "priority", "status", "folder", "objective",
+                    "precondition", "estimatedTime", "component", "owner", "customFields")
+            body = {k: tc[k] for k in keep if tc.get(k) is not None}
+            for ref in ("project", "priority", "status", "folder", "component", "owner"):
+                if isinstance(body.get(ref), dict):
+                    body[ref] = {k: v for k, v in body[ref].items() if k == "id"}
+            body["labels"] = labels
+            self._call("PUT", f"{self.base}/testcases/{key}", body)
+            print(f"Labelled {key}: {', '.join(labels)}")
+        except urllib.error.HTTPError as err:
+            print(f"Could not label {key} ({err.code}): {err.read().decode()[:200]}")
+
     def all(self, path, **params):
         start, out = 0, []
         while True:
@@ -107,9 +124,16 @@ def read_results(paths):
     return results
 
 
+def labels_for(case):
+    return ["manual" if case.get("manual") else "automated"] + ([case["level"]] if case.get("level") else [])
+
+
 def objective(case):
+    if case.get("manual"):
+        return (f"Covers {case['story']}.<br>"
+                f"Manual {case.get('level', 'system')} test run by hand in the running app. Steps are written Given / When / Then.")
     return (f"Covers {case['story']}.<br>"
-            f"Automated test: <code>{case['test']}</code>")
+            f"Automated {case.get('level', '')} test: <code>{case['test']}</code>")
 
 
 def main():
@@ -117,6 +141,7 @@ def main():
     ap.add_argument("cases", nargs="+", help="sprint case file(s), e.g. tools/zephyr/sprint1_cases.json")
     ap.add_argument("--apply", action="store_true", help="create things in Zephyr (default is a dry run)")
     ap.add_argument("--cycle-name", help="record the run in a new cycle with this name (used by the CI run)")
+    ap.add_argument("--update-labels", action="store_true", help="also set the unit/integration/system label on test cases that already exist")
     ap.add_argument("--results", action="append", help="test output file(s) to read instead of the ones named in the case file")
     args = ap.parse_args()
 
@@ -133,7 +158,16 @@ def main():
         )
     elif len(specs) > 1:
         sys.exit("Several case files need --cycle-name, so the run has one cycle of its own.")
-    results = read_results(args.results or [r for sp in specs for r in sp["results"]])
+    results = read_results(args.results or [r for sp in specs for r in sp.get("results", [])])
+    comments = {}
+    for sp in specs:  # tests run by hand: the result and a note about what was seen are in the case file
+        for c in sp["cases"]:
+            if c.get("manual"):
+                c["test"] = c["name"]
+                r = sp["manual_results"].get(c["name"])
+                if r:
+                    results[c["name"]] = (r["status"], r["finished"])
+                    comments[c["name"]] = r["comment"]
 
     missing = [c["test"] for c in cases if c["test"] not in results]
     unknown_story = [c["story"] for c in cases if c["story"] not in ISSUE_IDS]
@@ -147,7 +181,7 @@ def main():
             print(f"Folder '{folder}': {len(group)} test cases")
             for c in group:
                 status = results.get(c["test"], ("NOT RUN - no execution",))[0]
-                print(f"  [{c['story']:>5}] {c['name']}  ->  {status}")
+                print(f"  [{c['story']:>5}] ({c.get('level', '-')}) {c['name']}  ->  {status}")
         print(f"\nTest cycle '{cycle_spec['name']}', linked to {', '.join(cycle_spec['links'])}")
         print(f"{len(cases)} test cases, {len(cases) - len(missing)} executions "
               f"({sum(1 for c in cases if results.get(c['test'], [''])[0] == 'Pass')} Pass, "
@@ -192,6 +226,8 @@ def main():
         if c["name"] in existing:
             keys[c["test"]] = existing[c["name"]]
             print(f"Exists  {existing[c['name']]}  {c['name']}")
+            if args.update_labels and c.get("level"):
+                z.set_labels(existing[c["name"]], labels_for(c))
             continue
         tc = z.post("/testcases", {
             "projectKey": PROJECT_KEY,
@@ -200,7 +236,7 @@ def main():
             "precondition": c.get("precondition") or None,
             "folderId": folders[c["folder"]],
             "statusName": case_status,
-            "labels": LABELS,
+            "labels": labels_for(c),
         })
         key = tc["key"]
         z.post(f"/testcases/{key}/teststeps", {
@@ -246,8 +282,8 @@ def main():
             "testCycleKey": cycle_key,
             "statusName": status,
             "actualEndDate": finished,
-            "automated": True,
-            "comment": f"Automated run: {c['test']}",
+            "automated": not c.get("manual"),
+            "comment": comments.get(c["test"]) or f"Automated run: {c['test']}",
         })
         counts[status] += 1
     print(f"Executions in {cycle_key}: {counts['Pass']} Pass, {counts['Fail']} Fail created, "

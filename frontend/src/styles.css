@@ -241,3 +241,9 @@ button.mini { padding: 0.3rem 0.7rem; font-size: 0.85rem; }
 .delete-image button + button { margin-left: 0.5rem; }
 button.danger { color: var(--error); border-color: var(--error); }
 button.danger-solid { background: var(--error); color: #fff; }
+
+/* Long tags (up to 40 characters with no spaces) wrap inside their box instead of overflowing it. */
+.tag { max-width: 100%; }
+.tag-name { min-width: 0; overflow-wrap: anywhere; text-align: left; }
+.chip { max-width: 100%; overflow-wrap: anywhere; text-align: left; }
+.mini-tags .chip { min-width: 0; }

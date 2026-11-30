@@ -24,7 +24,8 @@
      "Ask for a reset link, open it and set a new password",
      "The old password stops working and the new one logs in"
     ]
-   ]
+   ],
+   "level": "integration"
   },
   {
    "test": "tests/test_auth.py::test_ts12_unknown_email_gets_the_same_answer_and_no_link",
@@ -37,7 +38,8 @@
      "Ask for a reset link for an email with no account",
      "The same message is shown and no link is created"
     ]
-   ]
+   ],
+   "level": "integration"
   },
   {
    "test": "tests/test_auth.py::test_ts12_invalid_email_is_rejected",
@@ -50,7 +52,8 @@
      "Ask for a reset link with \"not-an-email\"",
      "\"Enter a valid email address\" is shown"
     ]
-   ]
+   ],
+   "level": "integration"
   },
   {
    "test": "tests/test_auth.py::test_ts12_a_link_can_only_be_used_once",
@@ -63,20 +66,22 @@
      "Use the same link a second time",
      "The link is refused and the first new password still works"
     ]
-   ]
+   ],
+   "level": "integration"
   },
   {
    "test": "tests/test_auth.py::test_ts12_an_expired_link_is_refused",
    "name": "An expired reset link is refused",
    "story": "TS-12",
    "folder": "Accounts & Auth",
-   "precondition": "A reset link older than 30 minutes.",
+   "precondition": "A reset link older than 1 hour.",
    "steps": [
     [
      "Open the link and set a password",
      "\"Invalid or has expired\" is shown and the old password still works"
     ]
-   ]
+   ],
+   "level": "integration"
   },
   {
    "test": "tests/test_auth.py::test_ts12_a_made_up_token_is_refused",
@@ -89,7 +94,8 @@
      "Submit a token that was never issued",
      "The request is refused"
     ]
-   ]
+   ],
+   "level": "integration"
   },
   {
    "test": "tests/test_auth.py::test_ts12_new_password_must_be_at_least_8_characters_and_the_link_survives",
@@ -102,7 +108,8 @@
      "Enter a 5-character password, then a valid one",
      "The short one is refused and the same link still works afterwards"
     ]
-   ]
+   ],
+   "level": "integration"
   },
   {
    "test": "tests/test_auth.py::test_ts12_asking_again_cancels_the_earlier_link",
@@ -115,7 +122,8 @@
      "Ask for a link twice and use the first",
      "The first link is refused and the second works"
     ]
-   ]
+   ],
+   "level": "integration"
   },
   {
    "test": "tests/test_auth.py::test_ts12_the_token_is_not_stored_in_plain_text",
@@ -128,7 +136,8 @@
      "Ask for a link and read the database",
      "The stored value is not the token in the link"
     ]
-   ]
+   ],
+   "level": "integration"
   },
   {
    "test": "tests/test_auth.py::test_ts12_without_a_mail_sender_the_link_is_written_to_a_log_file",
@@ -141,7 +150,8 @@
      "Ask for a reset link",
      "The link is written to the reset log file"
     ]
-   ]
+   ],
+   "level": "integration"
   },
   {
    "test": "src/pages/PasswordReset.test.jsx > Forgot password (TS-12) > TS-12: asks for a link and shows the answer",
@@ -154,7 +164,8 @@
      "Enter an email and press Send reset link",
      "The \"reset link has been sent\" message appears"
     ]
-   ]
+   ],
+   "level": "unit"
   },
   {
    "test": "src/pages/PasswordReset.test.jsx > Forgot password (TS-12) > TS-12: shows the error for a bad email",
@@ -167,7 +178,8 @@
      "Enter an invalid email and submit",
      "The server's error message is shown"
     ]
-   ]
+   ],
+   "level": "unit"
   },
   {
    "test": "src/pages/PasswordReset.test.jsx > Reset password (TS-12) > TS-12: sends the token from the link with the new password",
@@ -180,7 +192,8 @@
      "Type the new password twice and submit",
      "\"Password changed\" is shown"
     ]
-   ]
+   ],
+   "level": "unit"
   },
   {
    "test": "src/pages/PasswordReset.test.jsx > Reset password (TS-12) > TS-12: does not send anything when the two passwords differ",
@@ -193,7 +206,8 @@
      "Type two different passwords and submit",
      "\"The two passwords don't match\" is shown and nothing is sent"
     ]
-   ]
+   ],
+   "level": "unit"
   },
   {
    "test": "src/pages/PasswordReset.test.jsx > Reset password (TS-12) > TS-12: shows the server message for an expired link",
@@ -206,7 +220,8 @@
      "Submit with an expired link",
      "The \"expired\" message is shown"
     ]
-   ]
+   ],
+   "level": "unit"
   },
   {
    "test": "src/pages/PasswordReset.test.jsx > Reset password (TS-12) > TS-12: a link with no token can not be submitted",
@@ -219,7 +234,8 @@
      "Open the reset page with no token",
      "The Change password button is disabled"
     ]
-   ]
+   ],
+   "level": "unit"
   },
   {
    "test": "tests/test_images.py::test_ts16_delete_removes_the_image_from_the_gallery",
@@ -232,7 +248,8 @@
      "Delete one image",
      "Only the other image is in the gallery and the deleted file returns 404"
     ]
-   ]
+   ],
+   "level": "integration"
   },
   {
    "test": "tests/test_images.py::test_ts16_delete_removes_the_files_and_the_tags",
@@ -245,7 +262,8 @@
      "Delete the image",
      "Both stored files are gone and its tags no longer appear in tag counts or search"
     ]
-   ]
+   ],
+   "level": "integration"
   },
   {
    "test": "tests/test_images.py::test_ts16_deleting_twice_is_not_found",
@@ -258,7 +276,8 @@
      "Delete an image, then delete it again",
      "The second request returns 404"
     ]
-   ]
+   ],
+   "level": "integration"
   },
   {
    "test": "tests/test_images.py::test_ts16_cannot_delete_someone_elses_image",
@@ -271,7 +290,8 @@
      "The second user tries to delete it",
      "404 is returned and the image is still there"
     ]
-   ]
+   ],
+   "level": "integration"
   },
   {
    "test": "tests/test_images.py::test_ts16_deleting_requires_login",
@@ -284,7 +304,8 @@
      "Delete an image while logged out",
      "401 is returned"
     ]
-   ]
+   ],
+   "level": "integration"
   },
   {
    "test": "tests/test_images.py::test_ts16_deleting_while_the_ai_is_still_tagging_is_safe",
@@ -297,7 +318,8 @@
      "Delete it, then let the AI job run",
      "Nothing crashes and the image does not come back"
     ]
-   ]
+   ],
+   "level": "integration"
   },
   {
    "test": "src/components/DeleteImage.test.jsx > DeleteImage > TS-16: asks to confirm first and does not delete yet",
@@ -310,7 +332,8 @@
      "Press Delete photo",
      "A \"can't be undone\" question appears and nothing is deleted yet"
     ]
-   ]
+   ],
+   "level": "unit"
   },
   {
    "test": "src/components/DeleteImage.test.jsx > DeleteImage > TS-16: cancel keeps the photo",
@@ -323,7 +346,8 @@
      "Press Delete photo, then Cancel",
      "The photo is kept"
     ]
-   ]
+   ],
+   "level": "unit"
   },
   {
    "test": "src/components/DeleteImage.test.jsx > DeleteImage > TS-16: confirming sends the delete and tells the gallery",
@@ -336,7 +360,8 @@
      "Press Delete photo, then Yes, delete",
      "The delete request is sent and the gallery is told"
     ]
-   ]
+   ],
+   "level": "unit"
   },
   {
    "test": "src/components/DeleteImage.test.jsx > DeleteImage > TS-16: shows the error and keeps the photo when the server fails",
@@ -349,7 +374,8 @@
      "Confirm the delete",
      "An error is shown and the photo stays"
     ]
-   ]
+   ],
+   "level": "unit"
   },
   {
    "test": "tests/test_tagging.py::test_ts18_retry_tags_a_photo_that_failed",
@@ -362,7 +388,8 @@
      "Press retry once the model works",
      "The photo gets its AI tags and the status becomes \"tagged\""
     ]
-   ]
+   ],
+   "level": "integration"
   },
   {
    "test": "tests/test_tagging.py::test_ts18_retry_keeps_tags_the_user_added",
@@ -375,7 +402,8 @@
      "Retry AI tagging",
      "Manual and AI tags are both there; the manual tag stays manual"
     ]
-   ]
+   ],
+   "level": "integration"
   },
   {
    "test": "tests/test_tagging.py::test_ts18_retry_that_fails_again_goes_back_to_not_tagged",
@@ -388,7 +416,8 @@
      "Press retry",
      "The status goes back to \"not tagged\""
     ]
-   ]
+   ],
+   "level": "integration"
   },
   {
    "test": "tests/test_tagging.py::test_ts18_cannot_retry_a_photo_that_is_already_tagged",
@@ -401,7 +430,8 @@
      "Retry a tagged photo",
      "409 is returned"
     ]
-   ]
+   ],
+   "level": "integration"
   },
   {
    "test": "tests/test_tagging.py::test_ts18_cannot_retry_while_the_ai_is_working",
@@ -414,7 +444,8 @@
      "Press retry",
      "409 is returned"
     ]
-   ]
+   ],
+   "level": "integration"
   },
   {
    "test": "tests/test_tagging.py::test_ts18_retry_is_refused_when_tagging_is_switched_off",
@@ -427,7 +458,8 @@
      "Press retry",
      "\"AI tagging is switched off\" is shown"
     ]
-   ]
+   ],
+   "level": "integration"
   },
   {
    "test": "tests/test_tagging.py::test_ts18_cannot_retry_someone_elses_photo",
@@ -440,7 +472,8 @@
      "Retry a photo owned by someone else",
      "404 is returned"
     ]
-   ]
+   ],
+   "level": "integration"
   },
   {
    "test": "tests/test_tagging.py::test_ts18_retry_requires_login",
@@ -453,7 +486,8 @@
      "Retry while logged out",
      "401 is returned"
     ]
-   ]
+   ],
+   "level": "integration"
   },
   {
    "test": "src/components/TagPanel.test.jsx > TagPanel retry (TS-18) > TS-18: offers a retry only when the photo is not tagged",
@@ -466,7 +500,8 @@
      "Open a not-tagged photo, then a tagged one",
      "Only the not-tagged one has Try AI tagging again"
     ]
-   ]
+   ],
+   "level": "unit"
   },
   {
    "test": "src/components/TagPanel.test.jsx > TagPanel retry (TS-18) > TS-18: retry asks the server and passes the updated photo up",
@@ -479,7 +514,8 @@
      "Press Try AI tagging again",
      "The retry request is sent and the photo shows as being tagged"
     ]
-   ]
+   ],
+   "level": "unit"
   },
   {
    "test": "src/components/TagPanel.test.jsx > TagPanel retry (TS-18) > TS-18: shows the server message when retry is refused",
@@ -492,7 +528,8 @@
      "Press Try AI tagging again",
      "The message is shown"
     ]
-   ]
+   ],
+   "level": "unit"
   },
   {
    "test": "src/components/TagPanel.test.jsx > TagPanel retry (TS-18) > TS-18: says when the AI is working on it",
@@ -505,7 +542,136 @@
      "Open a photo with status \"processing\"",
      "\"AI is tagging this photo\" is shown and there is no retry button"
     ]
-   ]
+   ],
+   "level": "unit"
+  },
+  {
+   "test": "tests/test_flow.py::test_ts31_upload_tag_edit_search_and_delete_journey",
+   "name": "Journey: upload, edit tags, search, filter and delete",
+   "story": "TS-31",
+   "folder": "Non-Functional & Testing",
+   "precondition": "The user is logged in.",
+   "steps": [
+    [
+     "Given a user uploads two photos, When they add a tag to one and rename an AI tag on the other",
+     "Both edits are saved"
+    ],
+    [
+     "When they search and filter by the new and old tags",
+     "Only the matching photos are shown and tag counts are right"
+    ],
+    [
+     "When they delete one photo",
+     "It disappears from the gallery, search, tag counts and the disk"
+    ]
+   ],
+   "level": "integration"
+  },
+  {
+   "test": "tests/test_flow.py::test_ts31_failed_tagging_then_manual_tag_then_retry_journey",
+   "name": "Journey: failed AI tagging, manual tag, then retry",
+   "story": "TS-31",
+   "folder": "Non-Functional & Testing",
+   "precondition": "The AI model is failing.",
+   "steps": [
+    [
+     "Given the AI fails on upload, When the user adds a tag by hand",
+     "The photo is saved as not tagged and can be found by that tag"
+    ],
+    [
+     "When the AI recovers and the user retries",
+     "AI tags are added and the manual tag is kept"
+    ]
+   ],
+   "level": "integration"
+  },
+  {
+   "test": "tests/test_flow.py::test_ts31_two_users_never_see_or_change_each_others_photos",
+   "name": "Journey: two users never see or change each other's photos",
+   "story": "TS-31",
+   "folder": "Non-Functional & Testing",
+   "precondition": "Two accounts exist.",
+   "steps": [
+    [
+     "Given two users who each uploaded a photo, When the second user tries to open, delete, tag or retry the first user's photo",
+     "Every attempt is refused with not found"
+    ],
+    [
+     "When the first user logs back in",
+     "Their photo and tags are unchanged"
+    ]
+   ],
+   "level": "integration"
+  },
+  {
+   "test": "tests/test_auth.py::test_ts12_a_link_used_by_two_requests_at_the_same_moment_works_only_once",
+   "name": "A reset link used by two requests at the same moment works only once",
+   "story": "TS-12",
+   "folder": "Accounts & Auth",
+   "precondition": "A valid reset link. (Defect found by system testing, SYS-09.)",
+   "steps": [
+    [
+     "Given one reset link, When 8 requests use it at the same moment",
+     "Exactly one succeeds and the other 7 are refused"
+    ]
+   ],
+   "level": "integration"
+  },
+  {
+   "test": "tests/test_bad_input.py::test_register_and_login_with_wrong_types_are_400_or_401[12345]",
+   "name": "Register and login with a number instead of text are refused, not crashed",
+   "story": "TS-9",
+   "folder": "Accounts & Auth",
+   "precondition": "(Defect found by exploratory testing, EX-01.)",
+   "steps": [
+    [
+     "Given a number in the email or password field, When the user registers or logs in",
+     "The request is refused with 400 or 401, never a server error"
+    ]
+   ],
+   "level": "integration"
+  },
+  {
+   "test": "tests/test_bad_input.py::test_password_reset_with_wrong_types_is_400[12345]",
+   "name": "Password reset with a number instead of text is refused, not crashed",
+   "story": "TS-12",
+   "folder": "Accounts & Auth",
+   "precondition": "(Defect found by exploratory testing, EX-01.)",
+   "steps": [
+    [
+     "Given a number in the email, token or password field, When a reset is requested or confirmed",
+     "The request is refused with 400, never a server error"
+    ]
+   ],
+   "level": "integration"
+  },
+  {
+   "test": "tests/test_bad_input.py::test_tag_name_of_the_wrong_type_is_400[12345]",
+   "name": "A tag name sent as a number is refused, not crashed",
+   "story": "TS-20",
+   "folder": "Tag Management",
+   "precondition": "(Defect found by exploratory testing, EX-01.)",
+   "steps": [
+    [
+     "Given a photo, When a tag name is sent as a number (add or rename)",
+     "The request is refused with 400, never a server error"
+    ]
+   ],
+   "level": "integration"
+  },
+  {
+   "test": "tests/test_auth.py::test_ts12_the_link_expires_after_one_hour",
+   "name": "A reset link expires after one hour",
+   "story": "TS-12",
+   "folder": "Accounts & Auth",
+   "precondition": "(Found when checking the story's acceptance criteria against the code: the link had been set to 30 minutes.)",
+   "steps": [
+    [
+     "Given a reset link has just been requested, When its expiry time is read",
+     "It is about 1 hour away, as the acceptance criterion says"
+    ]
+   ],
+   "level": "integration"
   }
  ]
 }

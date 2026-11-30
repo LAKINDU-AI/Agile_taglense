@@ -26,7 +26,7 @@ jobs:
         run: pip install -r backend/requirements-ci.txt
       - name: Run backend tests
         working-directory: backend
-        run: python -m pytest -v -p no:cacheprovider | tee ../backend-results.txt
+        run: python -m pytest -v -p no:cacheprovider --cov=taglens --cov-report=term-missing | tee ../backend-results.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -74,7 +74,7 @@ jobs:
           python3 tools/zephyr/zephyr_sync.py \
             tools/zephyr/sprint1_cases.json tools/zephyr/sprint2_cases.json tools/zephyr/sprint3_cases.json \
             --results ci-results/backend-results.txt --results ci-results/frontend-results.txt \
-            --cycle-name "CI run ${{ github.run_number }} (${GITHUB_SHA::7})" --apply
+            --update-labels --cycle-name "CI run ${{ github.run_number }} (${GITHUB_SHA::7})" --apply
       - name: Say why Zephyr was skipped
         if: env.ZEPHYR_API_TOKEN == ''
         run: echo "ZEPHYR_API_TOKEN is not set, so results were not sent to Zephyr."

@@ -7,19 +7,27 @@
 - The sprint was first dated 30 Nov to 9 Dec with five larger stories (albums, share links, common tags, integration tests, responsive design) in it.
 - When the draft deadline moved to 2 Dec, the sprint was shortened to 4 days and cut to three small stories plus the testing task. The five larger stories went back to the product backlog.
 - Sprint 2 was closed on 27 Nov, a day before Sprint 3 started.
+- During the sprint, TS-31 (integration tests) was pulled in from the backlog and finished, because the assignment brief asks for unit, integration and system testing. This changed the scope by 5 story points and is recorded here on purpose.
 
 ## Sprint review (what was delivered)
 | Issue | Story | Result |
 |---|---|---|
 | TS-16 | Delete a photo | Done. Confirmation step, removes tags and both files, other users' photos protected. |
 | TS-18 | Tagging status and retry | Done. "Try AI tagging again" for untagged photos, "Not tagged" badge, tags added by the user are kept. |
-| TS-12 | Reset a forgotten password | Done. One-time link valid 30 minutes, only a hash of the token stored, same answer for unknown emails. |
-| TS-36 | Sprint 3 testing | Done. 38 test cases in Zephyr, cycle "TS Sprint 3", 38 passed. |
+| TS-12 | Reset a forgotten password | Done. One-time link valid 1 hour, only a hash of the token stored, same answer for unknown emails. |
+| TS-31 | Integration tests (added during the sprint) | Done. Three end-to-end journeys through the real app and database (tests/test_flow.py). |
+| TS-36 | Sprint 3 testing | Done. 45 automated cases in cycle "TS Sprint 3", plus 11 manual system, acceptance and exploratory cases in cycle "TS System and Acceptance Run". |
 
-**Tests at the end of the sprint:** 90 backend tests passed (1 skipped), 22 frontend tests passed.
+**Tests at the end of the sprint:** 113 backend tests passed (1 skipped, the real-model test), 22 frontend tests passed. Backend line coverage 91% (96% with the real-model test switched on).
+
+**Defects found by system and exploratory testing, fixed in this sprint**
+1. A password-reset link used by two requests at the same moment worked twice. Fixed by claiming the link in one atomic database update, with a regression test.
+2. A tag name (or email, password, token) sent as a number or list crashed the server with a 500 error. Fixed with a safe JSON reader and 19 new tests.
+3. A 40-character tag overflowed its box and hid its remove button. Fixed in the styles.
+
 **Demonstrated live:** a photo was deleted, an old untagged demo photo was retagged, and a password was reset using the link from the log file.
 
-**Not done, still in the product backlog:** albums (TS-25), share links (TS-26, TS-27), common tags and upload charts (TS-28, TS-29), integration tests (TS-31), responsive design (TS-32), fallback model (TS-19).
+**Not done, still in the product backlog:** albums (TS-25), share links (TS-26, TS-27), common tags and upload charts (TS-28, TS-29), responsive design (TS-32), fallback model (TS-19).
 
 **Known limits to be open about**
 - Reset links are written to a log file because the project has no email server. A real release needs an email sender.
@@ -28,7 +36,8 @@
 
 ## Retrospective
 **What went well**
-- Each story was built with its tests first or alongside, and each was checked in the running app before it was marked Done.
+- Each story was built with its tests alongside, and each was checked in the running app before it was marked Done.
+- Testing by hand in the running app found three real defects that the automated tests had missed. The two server defects were reproduced with a failing test first, then fixed; the layout defect was fixed and checked on screen.
 - Splitting the work into small stories made a 4-day sprint possible.
 - Test names carry the Jira key (for example `test_ts16_...`), so Zephyr cases and results come straight from the test run.
 

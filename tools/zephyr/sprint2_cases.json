@@ -1,629 +1,676 @@
 {
-  "cycle": {
-    "name": "TS Sprint 2",
-    "description": "Automated test run for TS Sprint 2 (20-29 Nov 2026): AI auto-tagging, tag add/edit/remove, search and filter. Results from docs/test-results/sprint2-*.txt.",
-    "plannedStartDate": "2026-11-20T09:00:00Z",
-    "plannedEndDate": "2026-11-29T23:00:00Z",
-    "links": [
-      "TS-35"
-    ]
-  },
-  "results": [
-    "docs/test-results/sprint2-backend.txt",
-    "docs/test-results/sprint2-real-model.txt",
-    "docs/test-results/sprint2-frontend.txt"
-  ],
-  "cases": [
-    {
-      "test": "tests/test_tagging.py::test_ts17_upload_saves_at_least_3_tags",
-      "name": "Uploading an image saves at least 3 AI tags",
-      "story": "TS-17",
-      "folder": "AI Auto-Tagging",
-      "precondition": "The user is logged in.",
-      "steps": [
-        [
-          "Upload an image and wait for tagging to finish",
-          "At least 3 tags are saved on the image and its status is \"tagged\""
-        ]
-      ]
-    },
-    {
-      "test": "tests/test_tagging.py::test_ts17_ai_tags_are_labelled_and_have_a_confidence",
-      "name": "AI tags are marked as AI and carry a confidence score",
-      "story": "TS-17",
-      "folder": "AI Auto-Tagging",
-      "precondition": "The user is logged in.",
-      "steps": [
-        [
-          "Upload an image and read its tags",
-          "Every AI tag has source \"ai\" and a confidence between 0 and 1"
-        ]
-      ]
-    },
-    {
-      "test": "tests/test_tagging.py::test_ts17_model_failure_still_saves_image_and_marks_not_tagged",
-      "name": "If the AI model fails the image is still saved and marked \"not tagged\"",
-      "story": "TS-17",
-      "folder": "AI Auto-Tagging",
-      "precondition": "The user is logged in. The AI model is made to fail.",
-      "steps": [
-        [
-          "Upload an image",
-          "The upload succeeds, the image is in the gallery, its status is \"not tagged\" and it has no tags"
-        ]
-      ]
-    },
-    {
-      "test": "tests/test_tagging.py::test_ts17_one_failing_image_does_not_stop_the_rest_of_the_batch",
-      "name": "One image failing to tag does not stop the others in the batch",
-      "story": "TS-17",
-      "folder": "AI Auto-Tagging",
-      "precondition": "The user is logged in. The AI fails on the first image only.",
-      "steps": [
-        [
-          "Upload two images together",
-          "The first is \"not tagged\" and the second is tagged"
-        ]
-      ]
-    },
-    {
-      "test": "tests/test_tagging.py::test_ts17_a_tag_the_user_added_is_not_overwritten_by_the_ai",
-      "name": "A tag the user added is not overwritten when the AI runs again",
-      "story": "TS-17",
-      "folder": "AI Auto-Tagging",
-      "precondition": "The user is logged in. The user replaced an AI tag with their own tag of the same name.",
-      "steps": [
-        [
-          "Run AI tagging on the image again",
-          "The tag appears once and is still the user's own (manual) tag"
-        ]
-      ]
-    },
-    {
-      "test": "tests/test_tagging.py::test_ts17_images_stuck_processing_are_reset_when_the_app_starts",
-      "name": "Images left \"processing\" when the server stopped are reset on start-up",
-      "story": "TS-17",
-      "folder": "AI Auto-Tagging",
-      "precondition": "An image is marked \"processing\" and the server restarts.",
-      "steps": [
-        [
-          "Start the app again on the same database",
-          "The image's status is \"not tagged\" instead of staying stuck"
-        ]
-      ]
-    },
-    {
-      "test": "tests/test_tagging.py::test_ts17_tagging_runs_in_the_background_without_blocking_the_upload",
-      "name": "Tagging runs in the background so the upload returns straight away",
-      "story": "TS-17",
-      "folder": "AI Auto-Tagging",
-      "precondition": "The user is logged in.",
-      "steps": [
-        [
-          "Upload an image, then keep reading the gallery",
-          "The upload returns with status \"processing\", and within 5 seconds the image becomes \"tagged\" with at least 3 tags"
-        ]
-      ]
-    },
-    {
-      "test": "tests/test_tagging.py::test_ts17_real_model_tags_within_5_seconds_after_warm_up",
-      "name": "The real CLIP model tags an image with 3+ tags in under 5 seconds (SMART objective 2)",
-      "story": "TS-17",
-      "folder": "AI Auto-Tagging",
-      "precondition": "The CLIP model is downloaded to this laptop.",
-      "steps": [
-        [
-          "Tag an image with the real model after it has loaded",
-          "At least 3 tags are returned and each image takes under 5 seconds"
-        ]
-      ]
-    },
-    {
-      "test": "src/components/TagPanel.test.jsx > TagPanel > TS-17: tells the user while the AI is still tagging",
-      "name": "Photo view says the AI is still tagging while status is \"processing\"",
-      "story": "TS-17",
-      "folder": "AI Auto-Tagging",
-      "precondition": "",
-      "steps": [
-        [
-          "Open a photo whose status is \"processing\"",
-          "The panel shows \"AI is tagging this photo…\""
-        ]
-      ]
-    },
-    {
-      "test": "tests/test_tags.py::test_ts20_add_a_tag_saves_and_shows_it",
-      "name": "Add a tag to an image",
-      "story": "TS-20",
-      "folder": "Tag Management",
-      "precondition": "The user is logged in.",
-      "steps": [
-        [
-          "Open an image and add the tag \"holiday\"",
-          "The tag is saved, shown on the image, and marked as the user's own tag"
-        ]
-      ]
-    },
-    {
-      "test": "tests/test_tags.py::test_ts20_tag_is_trimmed_and_lower_cased",
-      "name": "Tags are trimmed and saved in lower case",
-      "story": "TS-20",
-      "folder": "Tag Management",
-      "precondition": "The user is logged in.",
-      "steps": [
-        [
-          "Add the tag \"  Summer   Trip \"",
-          "The tag is saved as \"summer trip\""
-        ]
-      ]
-    },
-    {
-      "test": "tests/test_tags.py::test_ts20_duplicate_tag_is_not_added",
-      "name": "Adding a tag the image already has does not create a duplicate",
-      "story": "TS-20",
-      "folder": "Tag Management",
-      "precondition": "The user is logged in. The image has the tag \"holiday\".",
-      "steps": [
-        [
-          "Add \"HOLIDAY\" to the same image",
-          "An error is shown and the image still has only one \"holiday\" tag"
-        ]
-      ]
-    },
-    {
-      "test": "tests/test_tags.py::test_ts20_adding_a_tag_the_ai_already_gave_is_not_duplicated",
-      "name": "Adding a tag the AI already gave is not duplicated",
-      "story": "TS-20",
-      "folder": "Tag Management",
-      "precondition": "The user is logged in. The AI tagged the image \"dog\".",
-      "steps": [
-        [
-          "Add \"dog\" manually",
-          "An error is shown and \"dog\" appears once"
-        ]
-      ]
-    },
-    {
-      "test": "tests/test_tags.py::test_ts20_empty_or_too_long_tag_is_rejected",
-      "name": "Empty or over-long tags are rejected",
-      "story": "TS-20",
-      "folder": "Tag Management",
-      "precondition": "The user is logged in.",
-      "steps": [
-        [
-          "Try to add a blank tag and a tag of 41 characters",
-          "Both are refused with an error"
-        ]
-      ]
-    },
-    {
-      "test": "tests/test_tags.py::test_ts20_tag_with_a_comma_is_rejected",
-      "name": "Tags containing a comma are rejected",
-      "story": "TS-20",
-      "folder": "Tag Management",
-      "precondition": "The user is logged in.",
-      "steps": [
-        [
-          "Try to add the tag \"rock, paper\", and try to rename a tag to \"a,b\"",
-          "Both are refused with \"Tags can't contain commas\", because commas separate tags in search"
-        ]
-      ]
-    },
-    {
-      "test": "tests/test_tags.py::test_ts20_cannot_tag_someone_elses_image",
-      "name": "A user cannot add tags to someone else's image",
-      "story": "TS-20",
-      "folder": "Tag Management",
-      "precondition": "User A has an image; user B is logged in.",
-      "steps": [
-        [
-          "As user B, add a tag to user A's image",
-          "The request returns \"not found\""
-        ]
-      ]
-    },
-    {
-      "test": "tests/test_tags.py::test_ts20_adding_a_tag_requires_login",
-      "name": "Adding a tag requires the user to be logged in",
-      "story": "TS-20",
-      "folder": "Tag Management",
-      "precondition": "The user is logged out.",
-      "steps": [
-        [
-          "Try to add a tag",
-          "The request is refused"
-        ]
-      ]
-    },
-    {
-      "test": "src/components/TagPanel.test.jsx > TagPanel > TS-20: adds a tag and passes the new list up",
-      "name": "Tag panel adds a tag through the API and shows the new list",
-      "story": "TS-20",
-      "folder": "Tag Management",
-      "precondition": "",
-      "steps": [
-        [
-          "Type \"Beach\" in the Add a tag box and press Add",
-          "The tag is sent to the server and the panel shows the updated tags"
-        ]
-      ]
-    },
-    {
-      "test": "src/components/TagPanel.test.jsx > TagPanel > TS-20: shows the server message when the tag already exists",
-      "name": "Tag panel shows the server's message for a duplicate tag",
-      "story": "TS-20",
-      "folder": "Tag Management",
-      "precondition": "",
-      "steps": [
-        [
-          "Add a tag that already exists",
-          "The server's \"already has the tag\" message is shown"
-        ]
-      ]
-    },
-    {
-      "test": "tests/test_tags.py::test_ts21_rename_saves_the_new_name_and_search_uses_it",
-      "name": "Renaming a tag saves the new name and search uses it",
-      "story": "TS-21",
-      "folder": "Tag Management",
-      "precondition": "The user is logged in. The image has the tag \"park\".",
-      "steps": [
-        [
-          "Rename \"park\" to \"Garden\", then search for \"garden\" and \"park\"",
-          "Searching \"garden\" finds the image and \"park\" no longer does"
-        ]
-      ]
-    },
-    {
-      "test": "tests/test_tags.py::test_ts21_empty_name_is_rejected_and_the_tag_is_unchanged",
-      "name": "Renaming a tag to an empty name is rejected",
-      "story": "TS-21",
-      "folder": "Tag Management",
-      "precondition": "The user is logged in.",
-      "steps": [
-        [
-          "Rename a tag to blank spaces",
-          "An error is shown and the tag keeps its old name"
-        ]
-      ]
-    },
-    {
-      "test": "tests/test_tags.py::test_ts21_renaming_to_a_tag_the_image_already_has_is_rejected",
-      "name": "Renaming a tag to one the image already has is rejected",
-      "story": "TS-21",
-      "folder": "Tag Management",
-      "precondition": "The user is logged in. The image has \"dog\" and \"park\".",
-      "steps": [
-        [
-          "Rename \"park\" to \"dog\"",
-          "An error is shown and both tags are unchanged"
-        ]
-      ]
-    },
-    {
-      "test": "tests/test_tags.py::test_ts21_a_corrected_ai_tag_becomes_the_users_own",
-      "name": "A corrected AI tag becomes the user's own tag",
-      "story": "TS-21",
-      "folder": "Tag Management",
-      "precondition": "The user is logged in. The image has an AI tag.",
-      "steps": [
-        [
-          "Rename the AI tag",
-          "It is saved as a manual tag with no AI confidence"
-        ]
-      ]
-    },
-    {
-      "test": "tests/test_tags.py::test_ts21_cannot_edit_someone_elses_tag",
-      "name": "A user cannot rename someone else's tag",
-      "story": "TS-21",
-      "folder": "Tag Management",
-      "precondition": "User A has a tagged image; user B is logged in.",
-      "steps": [
-        [
-          "As user B, rename a tag on user A's image",
-          "The request returns \"not found\""
-        ]
-      ]
-    },
-    {
-      "test": "src/components/TagPanel.test.jsx > TagPanel > TS-21: renames a tag from the inline editor",
-      "name": "Tag panel renames a tag from the inline editor",
-      "story": "TS-21",
-      "folder": "Tag Management",
-      "precondition": "",
-      "steps": [
-        [
-          "Click a tag, type a new name and press Save",
-          "The rename is sent to the server and the panel updates"
-        ]
-      ]
-    },
-    {
-      "test": "tests/test_tags.py::test_ts22_remove_a_tag_and_it_no_longer_matches_in_search",
-      "name": "Removing a tag stops the image matching that tag in search",
-      "story": "TS-22",
-      "folder": "Tag Management",
-      "precondition": "The user is logged in. The image has the tag \"dog\".",
-      "steps": [
-        [
-          "Remove \"dog\" from the image, then search for \"dog\"",
-          "The tag is gone and the image is no longer found"
-        ]
-      ]
-    },
-    {
-      "test": "tests/test_tags.py::test_ts22_removing_a_tag_does_not_touch_the_others",
-      "name": "Removing one tag leaves the image's other tags alone",
-      "story": "TS-22",
-      "folder": "Tag Management",
-      "precondition": "The user is logged in. The image has 3 tags.",
-      "steps": [
-        [
-          "Remove one tag",
-          "The other 2 tags remain"
-        ]
-      ]
-    },
-    {
-      "test": "tests/test_tags.py::test_ts22_removing_a_tag_that_does_not_exist_is_not_found",
-      "name": "Removing a tag that doesn't exist returns \"not found\"",
-      "story": "TS-22",
-      "folder": "Tag Management",
-      "precondition": "The user is logged in.",
-      "steps": [
-        [
-          "Delete tag number 9999",
-          "The request returns \"not found\""
-        ]
-      ]
-    },
-    {
-      "test": "tests/test_tags.py::test_ts22_cannot_remove_someone_elses_tag",
-      "name": "A user cannot remove someone else's tag",
-      "story": "TS-22",
-      "folder": "Tag Management",
-      "precondition": "User A has a tagged image; user B is logged in.",
-      "steps": [
-        [
-          "As user B, remove a tag on user A's image",
-          "\"Not found\" is returned and user A's tags are unchanged"
-        ]
-      ]
-    },
-    {
-      "test": "src/components/TagPanel.test.jsx > TagPanel > TS-22: removes a tag",
-      "name": "Tag panel removes a tag",
-      "story": "TS-22",
-      "folder": "Tag Management",
-      "precondition": "",
-      "steps": [
-        [
-          "Click the × on a tag",
-          "The delete is sent to the server and the tag disappears"
-        ]
-      ]
-    },
-    {
-      "test": "tests/test_search.py::test_ts23_search_returns_every_image_with_that_tag",
-      "name": "Searching a tag returns every image that has it",
-      "story": "TS-23",
-      "folder": "Search & Filter",
-      "precondition": "The user is logged in. Three images are tagged dog, cat and dog.",
-      "steps": [
-        [
-          "Search for \"dog\"",
-          "Both dog images are returned and the cat image is not"
-        ]
-      ]
-    },
-    {
-      "test": "tests/test_search.py::test_ts23_search_ignores_letter_case",
-      "name": "Search ignores letter case",
-      "story": "TS-23",
-      "folder": "Search & Filter",
-      "precondition": "The user is logged in. An image is tagged \"dog\".",
-      "steps": [
-        [
-          "Search for \"DOG\"",
-          "The image is found"
-        ]
-      ]
-    },
-    {
-      "test": "tests/test_search.py::test_ts23_search_only_returns_the_users_own_images",
-      "name": "Search only returns the user's own images",
-      "story": "TS-23",
-      "folder": "Search & Filter",
-      "precondition": "Alice and Bob each have an image tagged \"dog\".",
-      "steps": [
-        [
-          "As Bob, search for \"dog\"",
-          "Only Bob's image is returned"
-        ]
-      ]
-    },
-    {
-      "test": "tests/test_search.py::test_ts23_search_with_no_match_returns_an_empty_list",
-      "name": "Searching for a tag nothing has returns no photos",
-      "story": "TS-23",
-      "folder": "Search & Filter",
-      "precondition": "The user is logged in.",
-      "steps": [
-        [
-          "Search for \"unicorn\"",
-          "No images are returned, which the app shows as \"No photos found\""
-        ]
-      ]
-    },
-    {
-      "test": "tests/test_search.py::test_ts23_search_matches_whole_tags_not_part_of_a_word",
-      "name": "Search matches whole tags, not part of a word",
-      "story": "TS-23",
-      "folder": "Search & Filter",
-      "precondition": "The user is logged in. An image is tagged \"hotdog\".",
-      "steps": [
-        [
-          "Search for \"dog\", then for \"hotdog\"",
-          "\"dog\" finds nothing and \"hotdog\" finds the image"
-        ]
-      ]
-    },
-    {
-      "test": "tests/test_search.py::test_ts23_search_requires_login",
-      "name": "Search requires the user to be logged in",
-      "story": "TS-23",
-      "folder": "Search & Filter",
-      "precondition": "The user is logged out.",
-      "steps": [
-        [
-          "Try to search",
-          "The request is refused"
-        ]
-      ]
-    },
-    {
-      "test": "tests/test_search.py::test_ts23_search_500_images_in_under_2_seconds",
-      "name": "Search over 500 images takes under 2 seconds (SMART objective 3)",
-      "story": "TS-23",
-      "folder": "Search & Filter",
-      "precondition": "The user is logged in. The library has 500 images with 5 tags each.",
-      "steps": [
-        [
-          "Search for one tag, then for two tags",
-          "Each search returns the right images in under 2 seconds"
-        ]
-      ]
-    },
-    {
-      "test": "tests/test_search.py::test_ts24_filter_by_two_tags_returns_only_images_with_both",
-      "name": "Filtering by two tags returns only images with both",
-      "story": "TS-24",
-      "folder": "Search & Filter",
-      "precondition": "The user is logged in. Images are tagged dog+beach, dog+park and beach only.",
-      "steps": [
-        [
-          "Filter by \"beach\" and \"dog\"",
-          "Only the image with both tags is returned"
-        ]
-      ]
-    },
-    {
-      "test": "tests/test_search.py::test_ts24_clearing_the_filter_shows_everything_again",
-      "name": "Clearing the filter shows all images again",
-      "story": "TS-24",
-      "folder": "Search & Filter",
-      "precondition": "The user is logged in. A filter is applied.",
-      "steps": [
-        [
-          "Clear the filter",
-          "All images are shown again"
-        ]
-      ]
-    },
-    {
-      "test": "tests/test_search.py::test_ts24_repeating_a_tag_in_the_filter_makes_no_difference",
-      "name": "Repeating a tag in the filter makes no difference",
-      "story": "TS-24",
-      "folder": "Search & Filter",
-      "precondition": "The user is logged in.",
-      "steps": [
-        [
-          "Filter by \"dog,dog,Dog\"",
-          "The result is the same as filtering by \"dog\""
-        ]
-      ]
-    },
-    {
-      "test": "tests/test_search.py::test_ts24_tag_list_shows_each_tag_with_its_count",
-      "name": "The tag list shows each tag with how many images have it",
-      "story": "TS-24",
-      "folder": "Search & Filter",
-      "precondition": "The user is logged in. Two images are tagged \"dog\".",
-      "steps": [
-        [
-          "Open the tag list",
-          "\"dog\" is listed first with a count of 2"
-        ]
-      ]
-    },
-    {
-      "test": "tests/test_search.py::test_ts24_tag_list_only_counts_the_users_own_images",
-      "name": "The tag list only counts the user's own images",
-      "story": "TS-24",
-      "folder": "Search & Filter",
-      "precondition": "Alice has a tagged image; Bob has none.",
-      "steps": [
-        [
-          "As Bob, open the tag list",
-          "The list is empty"
-        ]
-      ]
-    },
-    {
-      "test": "tests/test_tagging.py::test_ts30_always_keeps_the_best_three_even_when_scores_are_low",
-      "name": "Tag choice always keeps the best 3 even when scores are low",
-      "story": "TS-30",
-      "folder": "Non-Functional & Testing",
-      "precondition": "",
-      "steps": [
-        [
-          "Choose tags from 50 labels that all score under 1%",
-          "Exactly the 3 best labels are kept"
-        ]
-      ]
-    },
-    {
-      "test": "tests/test_tagging.py::test_ts30_adds_more_tags_only_when_the_model_is_fairly_sure",
-      "name": "Tag choice adds extra tags only when the model is fairly sure",
-      "story": "TS-30",
-      "folder": "Non-Functional & Testing",
-      "precondition": "",
-      "steps": [
-        [
-          "Choose tags from scores 50%, 20%, 12%, 11% and 2%",
-          "The first four are kept and the 2% one is dropped"
-        ]
-      ]
-    },
-    {
-      "test": "tests/test_tagging.py::test_ts30_never_returns_more_than_the_maximum",
-      "name": "Tag choice never returns more than 6 tags",
-      "story": "TS-30",
-      "folder": "Non-Functional & Testing",
-      "precondition": "",
-      "steps": [
-        [
-          "Choose tags from 20 labels that all score 15%",
-          "Only 6 tags are returned"
-        ]
-      ]
-    },
-    {
-      "test": "tests/test_tagging.py::test_ts30_labels_are_unique_lower_case_and_short",
-      "name": "The AI label list has no repeats and every label is lower case and short",
-      "story": "TS-30",
-      "folder": "Non-Functional & Testing",
-      "precondition": "",
-      "steps": [
-        [
-          "Check the label list",
-          "No label is repeated, all are lower case and 1 to 40 characters"
-        ]
-      ]
-    },
-    {
-      "test": "tests/test_tagging.py::test_ts30_tagging_does_nothing_when_the_image_was_deleted",
-      "name": "Tagging an image that was deleted meanwhile does not crash",
-      "story": "TS-30",
-      "folder": "Non-Functional & Testing",
-      "precondition": "An image is deleted while it waits to be tagged.",
-      "steps": [
-        [
-          "Run the tagging job for the deleted image",
-          "It finishes without an error"
-        ]
-      ]
-    }
+ "cycle": {
+  "name": "TS Sprint 2",
+  "description": "Automated test run for TS Sprint 2 (20-29 Nov 2026): AI auto-tagging, tag add/edit/remove, search and filter. Results from docs/test-results/sprint2-*.txt.",
+  "plannedStartDate": "2026-11-20T09:00:00Z",
+  "plannedEndDate": "2026-11-29T23:00:00Z",
+  "links": [
+   "TS-35"
   ]
+ },
+ "results": [
+  "docs/test-results/sprint2-backend.txt",
+  "docs/test-results/sprint2-real-model.txt",
+  "docs/test-results/sprint2-frontend.txt"
+ ],
+ "cases": [
+  {
+   "test": "tests/test_tagging.py::test_ts17_upload_saves_at_least_3_tags",
+   "name": "Uploading an image saves at least 3 AI tags",
+   "story": "TS-17",
+   "folder": "AI Auto-Tagging",
+   "precondition": "The user is logged in.",
+   "steps": [
+    [
+     "Upload an image and wait for tagging to finish",
+     "At least 3 tags are saved on the image and its status is \"tagged\""
+    ]
+   ],
+   "level": "integration"
+  },
+  {
+   "test": "tests/test_tagging.py::test_ts17_ai_tags_are_labelled_and_have_a_confidence",
+   "name": "AI tags are marked as AI and carry a confidence score",
+   "story": "TS-17",
+   "folder": "AI Auto-Tagging",
+   "precondition": "The user is logged in.",
+   "steps": [
+    [
+     "Upload an image and read its tags",
+     "Every AI tag has source \"ai\" and a confidence between 0 and 1"
+    ]
+   ],
+   "level": "integration"
+  },
+  {
+   "test": "tests/test_tagging.py::test_ts17_model_failure_still_saves_image_and_marks_not_tagged",
+   "name": "If the AI model fails the image is still saved and marked \"not tagged\"",
+   "story": "TS-17",
+   "folder": "AI Auto-Tagging",
+   "precondition": "The user is logged in. The AI model is made to fail.",
+   "steps": [
+    [
+     "Upload an image",
+     "The upload succeeds, the image is in the gallery, its status is \"not tagged\" and it has no tags"
+    ]
+   ],
+   "level": "integration"
+  },
+  {
+   "test": "tests/test_tagging.py::test_ts17_one_failing_image_does_not_stop_the_rest_of_the_batch",
+   "name": "One image failing to tag does not stop the others in the batch",
+   "story": "TS-17",
+   "folder": "AI Auto-Tagging",
+   "precondition": "The user is logged in. The AI fails on the first image only.",
+   "steps": [
+    [
+     "Upload two images together",
+     "The first is \"not tagged\" and the second is tagged"
+    ]
+   ],
+   "level": "integration"
+  },
+  {
+   "test": "tests/test_tagging.py::test_ts17_a_tag_the_user_added_is_not_overwritten_by_the_ai",
+   "name": "A tag the user added is not overwritten when the AI runs again",
+   "story": "TS-17",
+   "folder": "AI Auto-Tagging",
+   "precondition": "The user is logged in. The user replaced an AI tag with their own tag of the same name.",
+   "steps": [
+    [
+     "Run AI tagging on the image again",
+     "The tag appears once and is still the user's own (manual) tag"
+    ]
+   ],
+   "level": "integration"
+  },
+  {
+   "test": "tests/test_tagging.py::test_ts17_images_stuck_processing_are_reset_when_the_app_starts",
+   "name": "Images left \"processing\" when the server stopped are reset on start-up",
+   "story": "TS-17",
+   "folder": "AI Auto-Tagging",
+   "precondition": "An image is marked \"processing\" and the server restarts.",
+   "steps": [
+    [
+     "Start the app again on the same database",
+     "The image's status is \"not tagged\" instead of staying stuck"
+    ]
+   ],
+   "level": "integration"
+  },
+  {
+   "test": "tests/test_tagging.py::test_ts17_tagging_runs_in_the_background_without_blocking_the_upload",
+   "name": "Tagging runs in the background so the upload returns straight away",
+   "story": "TS-17",
+   "folder": "AI Auto-Tagging",
+   "precondition": "The user is logged in.",
+   "steps": [
+    [
+     "Upload an image, then keep reading the gallery",
+     "The upload returns with status \"processing\", and within 5 seconds the image becomes \"tagged\" with at least 3 tags"
+    ]
+   ],
+   "level": "integration"
+  },
+  {
+   "test": "tests/test_tagging.py::test_ts17_real_model_tags_within_5_seconds_after_warm_up",
+   "name": "The real CLIP model tags an image with 3+ tags in under 5 seconds (SMART objective 2)",
+   "story": "TS-17",
+   "folder": "AI Auto-Tagging",
+   "precondition": "The CLIP model is downloaded to this laptop.",
+   "steps": [
+    [
+     "Tag an image with the real model after it has loaded",
+     "At least 3 tags are returned and each image takes under 5 seconds"
+    ]
+   ],
+   "level": "integration"
+  },
+  {
+   "test": "src/components/TagPanel.test.jsx > TagPanel > TS-17: tells the user while the AI is still tagging",
+   "name": "Photo view says the AI is still tagging while status is \"processing\"",
+   "story": "TS-17",
+   "folder": "AI Auto-Tagging",
+   "precondition": "",
+   "steps": [
+    [
+     "Open a photo whose status is \"processing\"",
+     "The panel shows \"AI is tagging this photo…\""
+    ]
+   ],
+   "level": "unit"
+  },
+  {
+   "test": "tests/test_tags.py::test_ts20_add_a_tag_saves_and_shows_it",
+   "name": "Add a tag to an image",
+   "story": "TS-20",
+   "folder": "Tag Management",
+   "precondition": "The user is logged in.",
+   "steps": [
+    [
+     "Open an image and add the tag \"holiday\"",
+     "The tag is saved, shown on the image, and marked as the user's own tag"
+    ]
+   ],
+   "level": "integration"
+  },
+  {
+   "test": "tests/test_tags.py::test_ts20_tag_is_trimmed_and_lower_cased",
+   "name": "Tags are trimmed and saved in lower case",
+   "story": "TS-20",
+   "folder": "Tag Management",
+   "precondition": "The user is logged in.",
+   "steps": [
+    [
+     "Add the tag \"  Summer   Trip \"",
+     "The tag is saved as \"summer trip\""
+    ]
+   ],
+   "level": "integration"
+  },
+  {
+   "test": "tests/test_tags.py::test_ts20_duplicate_tag_is_not_added",
+   "name": "Adding a tag the image already has does not create a duplicate",
+   "story": "TS-20",
+   "folder": "Tag Management",
+   "precondition": "The user is logged in. The image has the tag \"holiday\".",
+   "steps": [
+    [
+     "Add \"HOLIDAY\" to the same image",
+     "An error is shown and the image still has only one \"holiday\" tag"
+    ]
+   ],
+   "level": "integration"
+  },
+  {
+   "test": "tests/test_tags.py::test_ts20_adding_a_tag_the_ai_already_gave_is_not_duplicated",
+   "name": "Adding a tag the AI already gave is not duplicated",
+   "story": "TS-20",
+   "folder": "Tag Management",
+   "precondition": "The user is logged in. The AI tagged the image \"dog\".",
+   "steps": [
+    [
+     "Add \"dog\" manually",
+     "An error is shown and \"dog\" appears once"
+    ]
+   ],
+   "level": "integration"
+  },
+  {
+   "test": "tests/test_tags.py::test_ts20_empty_or_too_long_tag_is_rejected",
+   "name": "Empty or over-long tags are rejected",
+   "story": "TS-20",
+   "folder": "Tag Management",
+   "precondition": "The user is logged in.",
+   "steps": [
+    [
+     "Try to add a blank tag and a tag of 41 characters",
+     "Both are refused with an error"
+    ]
+   ],
+   "level": "integration"
+  },
+  {
+   "test": "tests/test_tags.py::test_ts20_tag_with_a_comma_is_rejected",
+   "name": "Tags containing a comma are rejected",
+   "story": "TS-20",
+   "folder": "Tag Management",
+   "precondition": "The user is logged in.",
+   "steps": [
+    [
+     "Try to add the tag \"rock, paper\", and try to rename a tag to \"a,b\"",
+     "Both are refused with \"Tags can't contain commas\", because commas separate tags in search"
+    ]
+   ],
+   "level": "integration"
+  },
+  {
+   "test": "tests/test_tags.py::test_ts20_cannot_tag_someone_elses_image",
+   "name": "A user cannot add tags to someone else's image",
+   "story": "TS-20",
+   "folder": "Tag Management",
+   "precondition": "User A has an image; user B is logged in.",
+   "steps": [
+    [
+     "As user B, add a tag to user A's image",
+     "The request returns \"not found\""
+    ]
+   ],
+   "level": "integration"
+  },
+  {
+   "test": "tests/test_tags.py::test_ts20_adding_a_tag_requires_login",
+   "name": "Adding a tag requires the user to be logged in",
+   "story": "TS-20",
+   "folder": "Tag Management",
+   "precondition": "The user is logged out.",
+   "steps": [
+    [
+     "Try to add a tag",
+     "The request is refused"
+    ]
+   ],
+   "level": "integration"
+  },
+  {
+   "test": "src/components/TagPanel.test.jsx > TagPanel > TS-20: adds a tag and passes the new list up",
+   "name": "Tag panel adds a tag through the API and shows the new list",
+   "story": "TS-20",
+   "folder": "Tag Management",
+   "precondition": "",
+   "steps": [
+    [
+     "Type \"Beach\" in the Add a tag box and press Add",
+     "The tag is sent to the server and the panel shows the updated tags"
+    ]
+   ],
+   "level": "unit"
+  },
+  {
+   "test": "src/components/TagPanel.test.jsx > TagPanel > TS-20: shows the server message when the tag already exists",
+   "name": "Tag panel shows the server's message for a duplicate tag",
+   "story": "TS-20",
+   "folder": "Tag Management",
+   "precondition": "",
+   "steps": [
+    [
+     "Add a tag that already exists",
+     "The server's \"already has the tag\" message is shown"
+    ]
+   ],
+   "level": "unit"
+  },
+  {
+   "test": "tests/test_tags.py::test_ts21_rename_saves_the_new_name_and_search_uses_it",
+   "name": "Renaming a tag saves the new name and search uses it",
+   "story": "TS-21",
+   "folder": "Tag Management",
+   "precondition": "The user is logged in. The image has the tag \"park\".",
+   "steps": [
+    [
+     "Rename \"park\" to \"Garden\", then search for \"garden\" and \"park\"",
+     "Searching \"garden\" finds the image and \"park\" no longer does"
+    ]
+   ],
+   "level": "integration"
+  },
+  {
+   "test": "tests/test_tags.py::test_ts21_empty_name_is_rejected_and_the_tag_is_unchanged",
+   "name": "Renaming a tag to an empty name is rejected",
+   "story": "TS-21",
+   "folder": "Tag Management",
+   "precondition": "The user is logged in.",
+   "steps": [
+    [
+     "Rename a tag to blank spaces",
+     "An error is shown and the tag keeps its old name"
+    ]
+   ],
+   "level": "integration"
+  },
+  {
+   "test": "tests/test_tags.py::test_ts21_renaming_to_a_tag_the_image_already_has_is_rejected",
+   "name": "Renaming a tag to one the image already has is rejected",
+   "story": "TS-21",
+   "folder": "Tag Management",
+   "precondition": "The user is logged in. The image has \"dog\" and \"park\".",
+   "steps": [
+    [
+     "Rename \"park\" to \"dog\"",
+     "An error is shown and both tags are unchanged"
+    ]
+   ],
+   "level": "integration"
+  },
+  {
+   "test": "tests/test_tags.py::test_ts21_a_corrected_ai_tag_becomes_the_users_own",
+   "name": "A corrected AI tag becomes the user's own tag",
+   "story": "TS-21",
+   "folder": "Tag Management",
+   "precondition": "The user is logged in. The image has an AI tag.",
+   "steps": [
+    [
+     "Rename the AI tag",
+     "It is saved as a manual tag with no AI confidence"
+    ]
+   ],
+   "level": "integration"
+  },
+  {
+   "test": "tests/test_tags.py::test_ts21_cannot_edit_someone_elses_tag",
+   "name": "A user cannot rename someone else's tag",
+   "story": "TS-21",
+   "folder": "Tag Management",
+   "precondition": "User A has a tagged image; user B is logged in.",
+   "steps": [
+    [
+     "As user B, rename a tag on user A's image",
+     "The request returns \"not found\""
+    ]
+   ],
+   "level": "integration"
+  },
+  {
+   "test": "src/components/TagPanel.test.jsx > TagPanel > TS-21: renames a tag from the inline editor",
+   "name": "Tag panel renames a tag from the inline editor",
+   "story": "TS-21",
+   "folder": "Tag Management",
+   "precondition": "",
+   "steps": [
+    [
+     "Click a tag, type a new name and press Save",
+     "The rename is sent to the server and the panel updates"
+    ]
+   ],
+   "level": "unit"
+  },
+  {
+   "test": "tests/test_tags.py::test_ts22_remove_a_tag_and_it_no_longer_matches_in_search",
+   "name": "Removing a tag stops the image matching that tag in search",
+   "story": "TS-22",
+   "folder": "Tag Management",
+   "precondition": "The user is logged in. The image has the tag \"dog\".",
+   "steps": [
+    [
+     "Remove \"dog\" from the image, then search for \"dog\"",
+     "The tag is gone and the image is no longer found"
+    ]
+   ],
+   "level": "integration"
+  },
+  {
+   "test": "tests/test_tags.py::test_ts22_removing_a_tag_does_not_touch_the_others",
+   "name": "Removing one tag leaves the image's other tags alone",
+   "story": "TS-22",
+   "folder": "Tag Management",
+   "precondition": "The user is logged in. The image has 3 tags.",
+   "steps": [
+    [
+     "Remove one tag",
+     "The other 2 tags remain"
+    ]
+   ],
+   "level": "integration"
+  },
+  {
+   "test": "tests/test_tags.py::test_ts22_removing_a_tag_that_does_not_exist_is_not_found",
+   "name": "Removing a tag that doesn't exist returns \"not found\"",
+   "story": "TS-22",
+   "folder": "Tag Management",
+   "precondition": "The user is logged in.",
+   "steps": [
+    [
+     "Delete tag number 9999",
+     "The request returns \"not found\""
+    ]
+   ],
+   "level": "integration"
+  },
+  {
+   "test": "tests/test_tags.py::test_ts22_cannot_remove_someone_elses_tag",
+   "name": "A user cannot remove someone else's tag",
+   "story": "TS-22",
+   "folder": "Tag Management",
+   "precondition": "User A has a tagged image; user B is logged in.",
+   "steps": [
+    [
+     "As user B, remove a tag on user A's image",
+     "\"Not found\" is returned and user A's tags are unchanged"
+    ]
+   ],
+   "level": "integration"
+  },
+  {
+   "test": "src/components/TagPanel.test.jsx > TagPanel > TS-22: removes a tag",
+   "name": "Tag panel removes a tag",
+   "story": "TS-22",
+   "folder": "Tag Management",
+   "precondition": "",
+   "steps": [
+    [
+     "Click the × on a tag",
+     "The delete is sent to the server and the tag disappears"
+    ]
+   ],
+   "level": "unit"
+  },
+  {
+   "test": "tests/test_search.py::test_ts23_search_returns_every_image_with_that_tag",
+   "name": "Searching a tag returns every image that has it",
+   "story": "TS-23",
+   "folder": "Search & Filter",
+   "precondition": "The user is logged in. Three images are tagged dog, cat and dog.",
+   "steps": [
+    [
+     "Search for \"dog\"",
+     "Both dog images are returned and the cat image is not"
+    ]
+   ],
+   "level": "integration"
+  },
+  {
+   "test": "tests/test_search.py::test_ts23_search_ignores_letter_case",
+   "name": "Search ignores letter case",
+   "story": "TS-23",
+   "folder": "Search & Filter",
+   "precondition": "The user is logged in. An image is tagged \"dog\".",
+   "steps": [
+    [
+     "Search for \"DOG\"",
+     "The image is found"
+    ]
+   ],
+   "level": "integration"
+  },
+  {
+   "test": "tests/test_search.py::test_ts23_search_only_returns_the_users_own_images",
+   "name": "Search only returns the user's own images",
+   "story": "TS-23",
+   "folder": "Search & Filter",
+   "precondition": "Alice and Bob each have an image tagged \"dog\".",
+   "steps": [
+    [
+     "As Bob, search for \"dog\"",
+     "Only Bob's image is returned"
+    ]
+   ],
+   "level": "integration"
+  },
+  {
+   "test": "tests/test_search.py::test_ts23_search_with_no_match_returns_an_empty_list",
+   "name": "Searching for a tag nothing has returns no photos",
+   "story": "TS-23",
+   "folder": "Search & Filter",
+   "precondition": "The user is logged in.",
+   "steps": [
+    [
+     "Search for \"unicorn\"",
+     "No images are returned, which the app shows as \"No photos found\""
+    ]
+   ],
+   "level": "integration"
+  },
+  {
+   "test": "tests/test_search.py::test_ts23_search_matches_whole_tags_not_part_of_a_word",
+   "name": "Search matches whole tags, not part of a word",
+   "story": "TS-23",
+   "folder": "Search & Filter",
+   "precondition": "The user is logged in. An image is tagged \"hotdog\".",
+   "steps": [
+    [
+     "Search for \"dog\", then for \"hotdog\"",
+     "\"dog\" finds nothing and \"hotdog\" finds the image"
+    ]
+   ],
+   "level": "integration"
+  },
+  {
+   "test": "tests/test_search.py::test_ts23_search_requires_login",
+   "name": "Search requires the user to be logged in",
+   "story": "TS-23",
+   "folder": "Search & Filter",
+   "precondition": "The user is logged out.",
+   "steps": [
+    [
+     "Try to search",
+     "The request is refused"
+    ]
+   ],
+   "level": "integration"
+  },
+  {
+   "test": "tests/test_search.py::test_ts23_search_500_images_in_under_2_seconds",
+   "name": "Search over 500 images takes under 2 seconds (SMART objective 3)",
+   "story": "TS-23",
+   "folder": "Search & Filter",
+   "precondition": "The user is logged in. The library has 500 images with 5 tags each.",
+   "steps": [
+    [
+     "Search for one tag, then for two tags",
+     "Each search returns the right images in under 2 seconds"
+    ]
+   ],
+   "level": "integration"
+  },
+  {
+   "test": "tests/test_search.py::test_ts24_filter_by_two_tags_returns_only_images_with_both",
+   "name": "Filtering by two tags returns only images with both",
+   "story": "TS-24",
+   "folder": "Search & Filter",
+   "precondition": "The user is logged in. Images are tagged dog+beach, dog+park and beach only.",
+   "steps": [
+    [
+     "Filter by \"beach\" and \"dog\"",
+     "Only the image with both tags is returned"
+    ]
+   ],
+   "level": "integration"
+  },
+  {
+   "test": "tests/test_search.py::test_ts24_clearing_the_filter_shows_everything_again",
+   "name": "Clearing the filter shows all images again",
+   "story": "TS-24",
+   "folder": "Search & Filter",
+   "precondition": "The user is logged in. A filter is applied.",
+   "steps": [
+    [
+     "Clear the filter",
+     "All images are shown again"
+    ]
+   ],
+   "level": "integration"
+  },
+  {
+   "test": "tests/test_search.py::test_ts24_repeating_a_tag_in_the_filter_makes_no_difference",
+   "name": "Repeating a tag in the filter makes no difference",
+   "story": "TS-24",
+   "folder": "Search & Filter",
+   "precondition": "The user is logged in.",
+   "steps": [
+    [
+     "Filter by \"dog,dog,Dog\"",
+     "The result is the same as filtering by \"dog\""
+    ]
+   ],
+   "level": "integration"
+  },
+  {
+   "test": "tests/test_search.py::test_ts24_tag_list_shows_each_tag_with_its_count",
+   "name": "The tag list shows each tag with how many images have it",
+   "story": "TS-24",
+   "folder": "Search & Filter",
+   "precondition": "The user is logged in. Two images are tagged \"dog\".",
+   "steps": [
+    [
+     "Open the tag list",
+     "\"dog\" is listed first with a count of 2"
+    ]
+   ],
+   "level": "integration"
+  },
+  {
+   "test": "tests/test_search.py::test_ts24_tag_list_only_counts_the_users_own_images",
+   "name": "The tag list only counts the user's own images",
+   "story": "TS-24",
+   "folder": "Search & Filter",
+   "precondition": "Alice has a tagged image; Bob has none.",
+   "steps": [
+    [
+     "As Bob, open the tag list",
+     "The list is empty"
+    ]
+   ],
+   "level": "integration"
+  },
+  {
+   "test": "tests/test_tagging.py::test_ts30_always_keeps_the_best_three_even_when_scores_are_low",
+   "name": "Tag choice always keeps the best 3 even when scores are low",
+   "story": "TS-30",
+   "folder": "Non-Functional & Testing",
+   "precondition": "",
+   "steps": [
+    [
+     "Choose tags from 50 labels that all score under 1%",
+     "Exactly the 3 best labels are kept"
+    ]
+   ],
+   "level": "unit"
+  },
+  {
+   "test": "tests/test_tagging.py::test_ts30_adds_more_tags_only_when_the_model_is_fairly_sure",
+   "name": "Tag choice adds extra tags only when the model is fairly sure",
+   "story": "TS-30",
+   "folder": "Non-Functional & Testing",
+   "precondition": "",
+   "steps": [
+    [
+     "Choose tags from scores 50%, 20%, 12%, 11% and 2%",
+     "The first four are kept and the 2% one is dropped"
+    ]
+   ],
+   "level": "unit"
+  },
+  {
+   "test": "tests/test_tagging.py::test_ts30_never_returns_more_than_the_maximum",
+   "name": "Tag choice never returns more than 6 tags",
+   "story": "TS-30",
+   "folder": "Non-Functional & Testing",
+   "precondition": "",
+   "steps": [
+    [
+     "Choose tags from 20 labels that all score 15%",
+     "Only 6 tags are returned"
+    ]
+   ],
+   "level": "unit"
+  },
+  {
+   "test": "tests/test_tagging.py::test_ts30_labels_are_unique_lower_case_and_short",
+   "name": "The AI label list has no repeats and every label is lower case and short",
+   "story": "TS-30",
+   "folder": "Non-Functional & Testing",
+   "precondition": "",
+   "steps": [
+    [
+     "Check the label list",
+     "No label is repeated, all are lower case and 1 to 40 characters"
+    ]
+   ],
+   "level": "unit"
+  },
+  {
+   "test": "tests/test_tagging.py::test_ts30_tagging_does_nothing_when_the_image_was_deleted",
+   "name": "Tagging an image that was deleted meanwhile does not crash",
+   "story": "TS-30",
+   "folder": "Non-Functional & Testing",
+   "precondition": "An image is deleted while it waits to be tagged.",
+   "steps": [
+    [
+     "Run the tagging job for the deleted image",
+     "It finishes without an error"
+    ]
+   ],
+   "level": "integration"
+  }
+ ]
 }

@@ -1,0 +1,19 @@
+........................................................................ [ 76%]
+......................                                                   [100%]
+================================ tests coverage ================================
+_______________ coverage: platform darwin, python 3.14.6-final-0 _______________
+
+Name                          Stmts   Miss  Cover
+-------------------------------------------------
+backend/taglens/__init__.py      41      9    78%
+backend/taglens/access.py         7      0   100%
+backend/taglens/auth.py          58      2    97%
+backend/taglens/db.py            23      0   100%
+backend/taglens/images.py       133      4    97%
+backend/taglens/labels.py         2      0   100%
+backend/taglens/resets.py        56      0   100%
+backend/taglens/tagging.py       93      3    97%
+backend/taglens/tags.py          80      0   100%
+-------------------------------------------------
+TOTAL                           493     18    96%
+94 passed in 10.54s

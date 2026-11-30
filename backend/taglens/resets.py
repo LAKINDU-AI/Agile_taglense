@@ -13,12 +13,13 @@ from werkzeug.security import generate_password_hash
 
 from .auth import EMAIL_RE, MIN_PASSWORD_LENGTH
 from .db import get_db
+from .inputs import json_body, text
 
 bp = Blueprint("resets", __name__, url_prefix="/api/password-reset")
 
-TOKEN_LIFETIME = timedelta(minutes=30)
+TOKEN_LIFETIME = timedelta(hours=1)
 FORMAT = "%Y-%m-%d %H:%M:%S"
-SAME_ANSWER = "If that email has an account, a reset link has been sent. It works for 30 minutes."
+SAME_ANSWER = "If that email has an account, a reset link has been sent. It works for 1 hour."
 
 
 def _hash(token):
@@ -46,7 +47,7 @@ def _deliver(email, link):
 @bp.post("/request")
 def request_reset():
     """Always answers the same way, so nobody can use this to find out which emails have accounts."""
-    email = ((request.get_json(silent=True) or {}).get("email") or "").strip().lower()
+    email = text(json_body().get("email")).strip().lower()
     if not EMAIL_RE.match(email):
         return jsonify(error="Enter a valid email address"), 400
     db = get_db()
@@ -67,18 +68,22 @@ def request_reset():
 
 @bp.post("/confirm")
 def confirm_reset():
-    data = request.get_json(silent=True) or {}
-    token, password = data.get("token") or "", data.get("password") or ""
+    data = json_body()
+    token, password = text(data.get("token")), text(data.get("password"))
     if len(password) < MIN_PASSWORD_LENGTH:
         return jsonify(error=f"Password must be at least {MIN_PASSWORD_LENGTH} characters"), 400
     db = get_db()
-    row = db.execute(
-        "SELECT * FROM password_resets WHERE token_hash = ? AND used_at IS NULL AND expires_at > ?",
-        (_hash(token), _now().strftime(FORMAT)),
-    ).fetchone()
-    if row is None:
+    now = _now().strftime(FORMAT)
+    # Claim the link with one UPDATE. SQLite runs it atomically, so if two requests arrive at the same
+    # moment only one changes a row; the other sees rowcount 0 and is refused.
+    claimed = db.execute(
+        "UPDATE password_resets SET used_at = ? WHERE token_hash = ? AND used_at IS NULL AND expires_at > ?",
+        (now, _hash(token), now),
+    ).rowcount
+    if claimed != 1:
+        db.rollback()
         return jsonify(error="This reset link is invalid or has expired. Ask for a new one."), 400
+    row = db.execute("SELECT user_id FROM password_resets WHERE token_hash = ?", (_hash(token),)).fetchone()
     db.execute("UPDATE users SET password_hash = ? WHERE id = ?", (generate_password_hash(password), row["user_id"]))
-    db.execute("UPDATE password_resets SET used_at = ? WHERE id = ?", (_now().strftime(FORMAT), row["id"]))
     db.commit()
     return jsonify(message="Password changed. You can log in now.")

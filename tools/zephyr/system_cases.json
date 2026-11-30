@@ -1,0 +1,276 @@
+{
+ "cycle": {
+  "name": "TS System and Acceptance Run",
+  "description": "Manual system, acceptance and exploratory tests run by hand in the running app on 29 Nov 2026, written as Given / When / Then. Screenshots are in docs/screenshots (sys-* and ex-*). Defects found were fixed and re-tested.",
+  "plannedStartDate": "2026-11-29T09:00:00Z",
+  "plannedEndDate": "2026-11-29T23:00:00Z",
+  "links": [
+   "TS-36"
+  ]
+ },
+ "cases": [
+  {
+   "name": "SYS-01 Register a new account",
+   "story": "TS-9",
+   "folder": "System & Acceptance Tests",
+   "precondition": "The app is running and nobody is logged in.",
+   "steps": [
+    [
+     "Given the Sign up page, When the user enters a valid email and a 5-character password and presses Sign up",
+     "An error says the password must be at least 8 characters and no account is created"
+    ],
+    [
+     "When they enter a valid password and press Sign up",
+     "They land on an empty gallery that says \"No photos yet\" and shows their email in the header"
+    ]
+   ],
+   "level": "system",
+   "manual": true
+  },
+  {
+   "name": "SYS-02 Log out, Back button and wrong password",
+   "story": "TS-10",
+   "folder": "System & Acceptance Tests",
+   "precondition": "A logged-in user.",
+   "steps": [
+    [
+     "Given a logged-in user, When they press Log out and then the browser Back button",
+     "The login page is shown and the gallery is not visible"
+    ],
+    [
+     "When they log in with a wrong password",
+     "\"Incorrect email or password\" is shown and they stay on the login page"
+    ]
+   ],
+   "level": "system",
+   "manual": true
+  },
+  {
+   "name": "SYS-03 Upload photos including one that is not an image",
+   "story": "TS-14",
+   "folder": "System & Acceptance Tests",
+   "precondition": "A logged-in user with an empty gallery.",
+   "steps": [
+    [
+     "Given three real photos (JPG, WebP, JPG) and one text file named notes.png, When the user selects all four in the upload dialog",
+     "The page shows \"3 uploaded, 1 failed\" and names notes.png as not a valid image"
+    ],
+    [
+     "Then the gallery",
+     "Shows exactly the three valid photos"
+    ]
+   ],
+   "level": "system",
+   "manual": true
+  },
+  {
+   "name": "SYS-04 AI tags appear after upload",
+   "story": "TS-17",
+   "folder": "System & Acceptance Tests",
+   "precondition": "Three photos were just uploaded.",
+   "steps": [
+    [
+     "Given freshly uploaded photos, When the AI finishes",
+     "Each photo shows at least 3 AI tags and the Tagging badge disappears"
+    ]
+   ],
+   "level": "system",
+   "manual": true
+  },
+  {
+   "name": "SYS-05 Add, rename and remove a tag",
+   "story": "TS-20",
+   "folder": "System & Acceptance Tests",
+   "precondition": "A tagged photo is open in the viewer.",
+   "steps": [
+    [
+     "Given a photo with AI tags, When the user adds the tag \"Holiday\"",
+     "The tag is saved as \"holiday\""
+    ],
+    [
+     "When they rename the AI tag \"supercar\" to \"BMW\"",
+     "It becomes \"bmw\" and loses its AI badge (now the user's own tag)"
+    ],
+    [
+     "When they remove the tag \"sports car\"",
+     "It disappears from the photo and from the saved data"
+    ]
+   ],
+   "level": "system",
+   "manual": true
+  },
+  {
+   "name": "SYS-06 Search by tag and filter by two tags",
+   "story": "TS-24",
+   "folder": "System & Acceptance Tests",
+   "precondition": "Photos tagged tank, bmw and others exist.",
+   "steps": [
+    [
+     "Given several tagged photos, When the user searches for \"Tank\"",
+     "Only the tank photo is shown (search is not case-sensitive)"
+    ],
+    [
+     "When they add the second filter \"bmw\"",
+     "\"No photos found - No photo has all of these tags: tank, bmw\" is shown"
+    ],
+    [
+     "When they remove the tank filter and then press Clear filter",
+     "Only the BMW photo is shown, then all three photos return"
+    ]
+   ],
+   "level": "system",
+   "manual": true
+  },
+  {
+   "name": "SYS-07 Delete a photo (cancel, then confirm)",
+   "story": "TS-16",
+   "folder": "System & Acceptance Tests",
+   "precondition": "A logged-in user with three photos.",
+   "steps": [
+    [
+     "Given an open photo, When the user presses Delete photo and then Cancel",
+     "The photo is kept (3 photos)"
+    ],
+    [
+     "When they press Delete photo and then Yes, delete",
+     "The viewer closes, the gallery shows 2 photos, and the photo's tags vanish from search and the tag list"
+    ]
+   ],
+   "level": "system",
+   "manual": true
+  },
+  {
+   "name": "SYS-08 Retry AI tagging on an untagged photo",
+   "story": "TS-18",
+   "folder": "System & Acceptance Tests",
+   "precondition": "One photo has status not tagged (set up in the database to simulate a failed run).",
+   "steps": [
+    [
+     "Given an untagged photo open in the viewer, When the user presses Try AI tagging again",
+     "The message changes to \"AI is tagging this photo\" and then \"Tagged by AI\" with tags, and the retry button disappears"
+    ]
+   ],
+   "level": "system",
+   "manual": true
+  },
+  {
+   "name": "SYS-09 Reset a forgotten password",
+   "story": "TS-12",
+   "folder": "System & Acceptance Tests",
+   "precondition": "An account exists.",
+   "steps": [
+    [
+     "Given the login page, When the user opens Forgot your password and asks for a link",
+     "The page says a reset link has been sent and the link appears in the server log"
+    ],
+    [
+     "When they open the link and enter two different passwords",
+     "\"The two passwords don't match\" is shown and nothing changes"
+    ],
+    [
+     "When they enter the same new password twice",
+     "\"Password changed\" is shown, the old password is refused and the new one logs in"
+    ],
+    [
+     "When the same link is used again, or 8 times at the same moment",
+     "Every use after the first is refused (400); exactly one succeeds"
+    ]
+   ],
+   "level": "system",
+   "manual": true
+  },
+  {
+   "name": "SYS-10 Users cannot see or change each other's photos",
+   "story": "TS-15",
+   "folder": "System & Acceptance Tests",
+   "precondition": "Two accounts; the second has its own photos.",
+   "steps": [
+    [
+     "Given user A has photos, When user B logs in",
+     "B's gallery does not contain A's photos"
+    ],
+    [
+     "When B tries to open, delete, tag, rename a tag of or retry one of A's photos",
+     "Each request returns not found (404)"
+    ],
+    [
+     "When A logs in again",
+     "A's photos and tags are unchanged"
+    ]
+   ],
+   "level": "system",
+   "manual": true
+  },
+  {
+   "name": "EX-01 Exploratory session: unusual input on tags and uploads",
+   "story": "TS-36",
+   "folder": "System & Acceptance Tests",
+   "precondition": "The app is running; a logged-in user with photos.",
+   "steps": [
+    [
+     "Charter: explore tag editing and file upload with unusual or hostile input to find crashes, confusing messages or data problems (one session, about 20 scripted probes plus checks on screen).",
+     "Notes are recorded and every problem found is reported or fixed"
+    ]
+   ],
+   "level": "exploratory",
+   "manual": true
+  }
+ ],
+ "manual_results": {
+  "SYS-01 Register a new account": {
+   "status": "Pass",
+   "finished": "2026-11-29T16:30:00Z",
+   "comment": "Short password rejected with the right message. Valid sign-up opened an empty gallery showing systest1@taglens.test."
+  },
+  "SYS-02 Log out, Back button and wrong password": {
+   "status": "Pass",
+   "finished": "2026-11-29T16:30:00Z",
+   "comment": "After Log out and Back the page ended on /login with no gallery. Wrong password showed \"Incorrect email or password\". Also covers TS-11."
+  },
+  "SYS-03 Upload photos including one that is not an image": {
+   "status": "Pass",
+   "finished": "2026-11-29T16:30:00Z",
+   "comment": "Result: \"3 uploaded, 1 failed - notes.png: Not a valid image file\". Gallery showed 3 photos. Screenshot sys-03."
+  },
+  "SYS-04 AI tags appear after upload": {
+   "status": "Pass",
+   "finished": "2026-11-29T16:30:00Z",
+   "comment": "Badges showed Tagging... then all three photos had 3 tags (tank / military vehicle / armored vehicle; fighter jet / military aircraft / airplane; luxury car / sports car / supercar). Screenshot sys-04."
+  },
+  "SYS-05 Add, rename and remove a tag": {
+   "status": "Pass",
+   "finished": "2026-11-29T16:30:00Z",
+   "comment": "Final tags on the photo: luxury car (AI), bmw, holiday. Checked in the viewer and in the saved gallery data. Covers TS-20, TS-21, TS-22. Screenshot sys-05."
+  },
+  "SYS-06 Search by tag and filter by two tags": {
+   "status": "Pass",
+   "finished": "2026-11-29T16:30:00Z",
+   "comment": "All three steps behaved as expected. Covers TS-23 and TS-24. Screenshot sys-06."
+  },
+  "SYS-07 Delete a photo (cancel, then confirm)": {
+   "status": "Pass",
+   "finished": "2026-11-29T16:30:00Z",
+   "comment": "Cancel kept 3 photos. After Yes, delete: 2 photos, searching \"tank\" returned 0 and \"tank\" was gone from the tag list."
+  },
+  "SYS-08 Retry AI tagging on an untagged photo": {
+   "status": "Pass",
+   "finished": "2026-11-29T16:30:00Z",
+   "comment": "Status went to \"AI is tagging this photo...\" then \"Tagged by AI\" after 6.5 s (the model had just been loaded) with fighter jet / military aircraft / airplane. Screenshot sys-08."
+  },
+  "SYS-09 Reset a forgotten password": {
+   "status": "Pass",
+   "finished": "2026-11-29T16:30:00Z",
+   "comment": "DEFECT FOUND AND FIXED: on the first run two overlapping requests with one link both succeeded (200 and 200). Fixed by claiming the link with one atomic update; automated regression test added (test_ts12_a_link_used_by_two_requests_at_the_same_moment_works_only_once). Re-run after the fix: old password 401, new password 200, reuse 400, and 8 simultaneous uses gave one 200 and seven 400. Screenshot sys-09."
+  },
+  "SYS-10 Users cannot see or change each other's photos": {
+   "status": "Pass",
+   "finished": "2026-11-29T16:30:00Z",
+   "comment": "Demo account saw 11 photos and none of the test account's. Open, delete, add tag, rename tag and retry on another user's photo all returned 404. Test account data unchanged afterwards."
+  },
+  "EX-01 Exploratory session: unusual input on tags and uploads": {
+   "status": "Pass",
+   "finished": "2026-11-29T16:30:00Z",
+   "comment": "About 20 probes (HTML and SQL-like text in tags, emoji, 40/41-character tags, number/list/null instead of text, empty and fake image files, SVG with a script, 21 files, no files, bad JSON, wildcard and quote searches). Handled well: empty/oversized/invalid uploads, SQL-like input (matched nothing), HTML tags (shown as text, not run). DEFECTS FOUND AND FIXED: (1) a tag name sent as a number crashed the server with 500; the same flaw existed in register, login, password reset and tag rename; fixed with a safe JSON reader and 19 new automated tests (tests/test_bad_input.py). (2) A 40-character tag overflowed its box and hid its remove button; fixed in styles.css. Observations not fixed: the upload summary stays on screen until dismissed; screen updates after tagging can take up to 2 s (polling). Screenshots ex-01 before and after."
+  }
+ }
+}

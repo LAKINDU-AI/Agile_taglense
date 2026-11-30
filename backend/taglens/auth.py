@@ -7,6 +7,7 @@ from flask import Blueprint, jsonify, request, session
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from .db import get_db
+from .inputs import json_body, text
 
 bp = Blueprint("auth", __name__, url_prefix="/api")
 
@@ -25,8 +26,8 @@ def login_required(view):
 
 
 def _credentials():
-    data = request.get_json(silent=True) or {}
-    return (data.get("email") or "").strip().lower(), data.get("password") or ""
+    data = json_body()
+    return text(data.get("email")).strip().lower(), text(data.get("password"))
 
 
 def _user_json(row):

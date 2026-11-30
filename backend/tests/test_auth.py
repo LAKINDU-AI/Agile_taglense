@@ -197,3 +197,39 @@ def test_ts12_without_a_mail_sender_the_link_is_written_to_a_log_file(app, clien
     _forgot(client)
     text = (tmp_path / "links.log").read_text()
     assert "alice@example.com" in text and "/reset-password?token=" in text
+
+
+def test_ts12_a_link_used_by_two_requests_at_the_same_moment_works_only_once(app, client, sent):
+    """Found by system testing (SYS-9): two requests using one link at the same moment both succeeded."""
+    import threading
+
+    register(client)
+    client.post("/api/logout")
+    _forgot(client)
+    token = _token(sent[0][1])
+    start = threading.Barrier(8)
+    codes = []
+
+    def use_link(n):
+        c = app.test_client()
+        start.wait()
+        codes.append(_reset(c, token, f"password-from-request-{n}").status_code)
+
+    threads = [threading.Thread(target=use_link, args=(n,)) for n in range(8)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    assert sorted(codes) == [200] + [400] * 7
+
+
+def test_ts12_the_link_expires_after_one_hour(app, client, sent):
+    """Acceptance criterion of TS-12: a single-use link that expires after 1 hour."""
+    register(client)
+    client.post("/api/logout")
+    _forgot(client)
+    conn = connect(app.config["DATABASE"])
+    expires = conn.execute("SELECT expires_at FROM password_resets").fetchone()[0]
+    conn.close()
+    left = datetime.strptime(expires, "%Y-%m-%d %H:%M:%S").replace(tzinfo=timezone.utc) - datetime.now(timezone.utc)
+    assert timedelta(minutes=59) < left <= timedelta(hours=1)
