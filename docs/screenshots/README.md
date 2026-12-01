@@ -23,6 +23,10 @@ Images are about 800 px wide. For sharper figures, retake them at full size (see
 | 16-app-photo-viewer-tags.jpg | Photo viewer with AI-badged tags, add-tag box, Delete photo | TS-20, TS-21, TS-22, TS-16 |
 | 17-app-delete-confirmation.jpg | "Delete ... This can't be undone" confirmation | TS-16 |
 | 18-app-retry-ai-tagging.jpg | Untagged photo with "Try AI tagging again" | TS-18 |
+| 19-jira-sprint3-burndown.jpg | Sprint 3 burndown chart (scope change: TS-31 added on 29 Nov) | Sprint 3 |
+| 20-jira-sprint3-board-all-done.jpg | Board with all 5 Sprint 3 items in Done | Sprint 3 |
+| 21-jira-backlog-before-sprint3-close.jpg | Backlog view: Sprint 3 (5 items) and 7 items left in the product backlog | Sprint 3 |
+| 22-jira-sprint3-report-completed-items.jpg | Sprint report after closing on 1 Dec: no incomplete items, completed list | Sprint 3 |
 
 Not captured: Zephyr results for Sprint 1 and 2 cycles opened one by one (the summary in 08 covers all three), the
 password-reset email step (there is no email server; the link goes to backend/instance/reset_links.log), and the
